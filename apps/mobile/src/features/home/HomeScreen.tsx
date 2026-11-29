@@ -102,6 +102,7 @@ import { SwipeableScrollGateProvider, useSwipeableScrollGate } from "./thread-sw
 import { useFabScroll } from "./FabScrollContext";
 import { holdLaunchSplashForHomeRows, settleLaunchSplashHomeRows } from "./home-launch-splash";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
+import { HostPressureBanner } from "./HostPressureBanner";
 import { ThreadListFilters } from "./ThreadListFilters";
 import { EnvironmentPowerChips } from "../power/EnvironmentPowerChips";
 import { PhoneServerChip } from "../phone/PhoneServerChip";
@@ -655,6 +656,8 @@ export function HomeScreen(props: HomeScreenProps) {
               }}
             >
               <View className="w-full max-w-[430px]">
+                {/* A strained machine with no threads still needs its warning. */}
+                <HostPressureBanner />
                 <EmptyState
                   title={emptyState.title}
                   detail={emptyState.detail}
@@ -693,6 +696,7 @@ export function HomeScreen(props: HomeScreenProps) {
       {listHeader}
       {Platform.OS === "android" && !hasSearchQuery ? <EnvironmentPowerChips /> : null}
       {Platform.OS === "android" && !hasSearchQuery ? <PhoneServerChip /> : null}
+      <HostPressureBanner />
       {Platform.OS === "ios" && workspace ? (
         <ThreadListFilters
           gutter={sidebarSurface ? 8 : 0}
@@ -764,7 +768,12 @@ export function HomeScreen(props: HomeScreenProps) {
         <View className="flex-1" style={{ paddingBottom: insets.bottom }}>
           {!hasSearchQuery ? <EnvironmentPowerChips className="pt-3" /> : null}
           {!hasSearchQuery ? <PhoneServerChip className="pt-3" /> : null}
-          <View className="flex-1 items-center justify-center px-4">{v2ListEmpty}</View>
+          <View className="flex-1 items-center justify-center px-4">
+            <View className="w-full">
+              <HostPressureBanner />
+            </View>
+            {v2ListEmpty}
+          </View>
         </View>
       </ScreenContent>
     );
