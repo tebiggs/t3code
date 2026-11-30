@@ -117,8 +117,7 @@ vi.mock(import("~/state/session"), async (importOriginal) => {
   const session = Atom.make(
     AsyncResult.success({
       authenticated: true,
-      // Project actions need operate access in this fork.
-      scopes: [AuthSourceControlWriteScope, AuthOrchestrationOperateScope],
+      scopes: [AuthSourceControlWriteScope],
       auth: {
         policy: "remote-reachable",
         bootstrapMethods: ["one-time-token"],
@@ -133,6 +132,10 @@ vi.mock(import("~/state/session"), async (importOriginal) => {
       ...actual.environmentSession,
       sessionStateAtom: (() => session) as never,
     },
+    // Project actions need operate access in this fork. The real hook reads the unmocked atom.
+    useEnvironmentScope: ((environmentId, scope) =>
+      actual.useEnvironmentScope(environmentId, scope) ||
+      scope === AuthOrchestrationOperateScope) as typeof actual.useEnvironmentScope,
   };
 });
 // Neither folder is a repository by default, which is what the server reports for both.
