@@ -161,7 +161,7 @@ export function DeviceRuntimeSetupScreen() {
     setBusy(label);
     setError(null);
     return action()
-      .catch((cause: unknown) => setError(errorText(cause, gt("That didn't finish."))))
+      .catch((cause: unknown) => setError(errorText(cause, gt`That didn't finish.`)))
       .then(() => {
         setBusy(null);
         refresh();
@@ -180,14 +180,12 @@ export function DeviceRuntimeSetupScreen() {
   };
   const reinstall = () =>
     Dialog.alert(
-      gt("Reinstall?"),
-      gt(
-        "Deletes Ubuntu with everything in it, including the threads and Claude sign-in on this phone, then installs it again.",
-      ),
+      gt`Reinstall?`,
+      gt`Deletes Ubuntu with everything in it, including the threads and Claude sign-in on this phone, then installs it again.`,
       [
-        { text: gt("Cancel"), style: "cancel" },
+        { text: gt`Cancel`, style: "cancel" },
         {
-          text: gt("Reinstall"),
+          text: gt`Reinstall`,
           style: "destructive",
           onPress: () =>
             void run("install", async () => {
@@ -204,14 +202,12 @@ export function DeviceRuntimeSetupScreen() {
     );
   const remove = () =>
     Dialog.alert(
-      gt("Remove from this phone?"),
-      gt(
-        "Stops the server and deletes Ubuntu with everything in it, including the threads and Claude sign-in on this phone.",
-      ),
+      gt`Remove from this phone?`,
+      gt`Stops the server and deletes Ubuntu with everything in it, including the threads and Claude sign-in on this phone.`,
       [
-        { text: gt("Cancel"), style: "cancel" },
+        { text: gt`Cancel`, style: "cancel" },
         {
-          text: gt("Remove"),
+          text: gt`Remove`,
           style: "destructive",
           onPress: () =>
             void run("remove", async () => {
@@ -220,7 +216,7 @@ export function DeviceRuntimeSetupScreen() {
               await stopPhoneServerWhenSettled();
               await native.remove();
               await forgetDeviceServer();
-              if (stillListed) Dialog.alert(gt("Removed from this phone"), stillListed);
+              if (stillListed) Dialog.alert(gt`Removed from this phone`, stillListed);
               navigation.goBack();
             }),
         },
@@ -234,11 +230,11 @@ export function DeviceRuntimeSetupScreen() {
         : undefined,
     signIn: inspection?.claudeSignedIn
       ? inspection.claudePlan
-        ? gt("Signed in · {plan}", { plan: inspection.claudePlan })
-        : gt("Signed in")
+        ? gt`Signed in · ${{ plan: inspection.claudePlan }}`
+        : gt`Signed in`
       : undefined,
     connect: environment
-      ? gt("Connected as {environment}", { environment: environment.environmentLabel })
+      ? gt`Connected as ${{ environment: environment.environmentLabel }}`
       : undefined,
   };
   const body: Record<StepId, ReactNode> = {
@@ -262,7 +258,7 @@ export function DeviceRuntimeSetupScreen() {
           <T>Starts T3 Code's server on this phone and adds it to your environments.</T>
         </StepText>
         <Button
-          label={gt("Connect")}
+          label={gt`Connect`}
           tone="primary"
           loading={busy === "connect"}
           onPress={() =>
@@ -276,7 +272,7 @@ export function DeviceRuntimeSetupScreen() {
   };
 
   return (
-    <SettingsScreen title={gt("Run on this phone")}>
+    <SettingsScreen title={gt`Run on this phone`}>
       <ScreenScrollView
         contentInsetAdjustmentBehavior="automatic"
         className="flex-1"
@@ -292,23 +288,18 @@ export function DeviceRuntimeSetupScreen() {
         </Text>
 
         {current === "ready" && environment ? (
-          <SettingsSection title={gt("Ready")}>
+          <SettingsSection title={gt`Ready`}>
             <View className="gap-3 p-4">
               <Text className="text-base font-t3-medium text-foreground">
                 <T>This phone is ready</T>
               </Text>
               <Text className="text-sm text-foreground-muted">
                 {inspection?.claudeVersion
-                  ? gt("Connected as {environment} · Claude Code {version}", {
-                      environment: environment.environmentLabel,
-                      version: inspection.claudeVersion,
-                    })
-                  : gt("Connected as {environment}", {
-                      environment: environment.environmentLabel,
-                    })}
+                  ? gt`Connected as ${{ environment: environment.environmentLabel }} · Claude Code ${{ version: inspection.claudeVersion }}`
+                  : gt`Connected as ${{ environment: environment.environmentLabel }}`}
               </Text>
               <Button
-                label={gt("Start a thread")}
+                label={gt`Start a thread`}
                 tone="primary"
                 onPress={() => navigation.navigate("NewTaskProject")}
               />
@@ -316,7 +307,7 @@ export function DeviceRuntimeSetupScreen() {
           </SettingsSection>
         ) : null}
 
-        <SettingsSection title={gt("Setup")}>
+        <SettingsSection title={gt`Setup`}>
           {STEPS.map((step, index) => (
             <StepRow
               key={step}
@@ -327,7 +318,7 @@ export function DeviceRuntimeSetupScreen() {
               action={
                 step === "signIn" && inspection?.claudeSignedIn ? (
                   <Button
-                    label={gt("Sign out")}
+                    label={gt`Sign out`}
                     tone="text"
                     loading={busy === "logout"}
                     onPress={() =>
@@ -357,35 +348,29 @@ export function DeviceRuntimeSetupScreen() {
 
         {status.installed ? (
           <SettingsSection
-            title={gt("Keep it running")}
-            footer={gt(
-              "While the server runs, T3 Code shows a notification and keeps the phone awake. Android may stop agents when many processes run; the child process setting lifts that limit.",
-            )}
+            title={gt`Keep it running`}
+            footer={gt`While the server runs, T3 Code shows a notification and keeps the phone awake. Android may stop agents when many processes run; the child process setting lifts that limit.`}
           >
             <ListRow
               icon="internaldrive"
-              label={gt("Phone storage")}
+              label={gt`Phone storage`}
               description={
                 status.storageAccess
-                  ? gt("Allowed. Agents can reach {path}.", { path: "/sdcard" })
-                  : gt("Not allowed. Agents can't reach your files.")
+                  ? gt`Allowed. Agents can reach ${{ path: "/sdcard" }}.`
+                  : gt`Not allowed. Agents can't reach your files.`
               }
               onPress={() => void requestStorageAccess()}
             />
             <ListRow
               icon="bolt.circle"
-              label={gt("Battery use")}
-              description={gt(
-                "Set T3 Code to Unrestricted if the server stops with the screen off.",
-              )}
+              label={gt`Battery use`}
+              description={gt`Set T3 Code to Unrestricted if the server stops with the screen off.`}
               onPress={() => void Linking.openSettings()}
             />
             <ListRow
               icon="terminal"
-              label={gt("Child process limit")}
-              description={gt(
-                'In Developer options, turn on "Disable child process restrictions".',
-              )}
+              label={gt`Child process limit`}
+              description={gt`In Developer options, turn on "Disable child process restrictions".`}
               onPress={() => native.openDeveloperSettings()}
             />
           </SettingsSection>
@@ -395,37 +380,35 @@ export function DeviceRuntimeSetupScreen() {
           <SettingsSection>
             <ListRow
               icon="exclamationmark.shield"
-              label={gt("Agent access")}
-              description={gt("Location, contacts, messages and more: ask, allow or never")}
+              label={gt`Agent access`}
+              description={gt`Location, contacts, messages and more: ask, allow or never`}
               onPress={() => navigation.navigate("AgentAccess")}
             />
           </SettingsSection>
         ) : null}
 
         {status.installed || status.job !== null ? (
-          <SettingsSection title={gt("Manage")}>
+          <SettingsSection title={gt`Manage`}>
             <ListRow
               icon="terminal"
-              label={showLog ? gt("Hide log") : gt("Show log")}
-              description={
-                installing ? gt("Setup output") : gt("Setup output and the server's log")
-              }
+              label={showLog ? gt`Hide log` : gt`Show log`}
+              description={installing ? gt`Setup output` : gt`Setup output and the server's log`}
               onPress={() => setShowLog((value) => !value)}
             />
             {showLog ? <LogView installing={installing} /> : null}
             {status.installed ? (
               <ListRow
                 icon="arrow.clockwise"
-                label={gt("Reinstall")}
-                description={gt("Deletes everything on this phone's server and installs it again.")}
+                label={gt`Reinstall`}
+                description={gt`Deletes everything on this phone's server and installs it again.`}
                 disabled={busy !== null || installing}
                 onPress={reinstall}
               />
             ) : null}
             <ListRow
               icon="trash"
-              label={gt("Remove from this phone")}
-              description={gt("Stops the server and deletes Ubuntu and everything in it.")}
+              label={gt`Remove from this phone`}
+              description={gt`Stops the server and deletes Ubuntu and everything in it.`}
               disabled={busy !== null || installing}
               onPress={remove}
             />
@@ -449,12 +432,9 @@ function InstallStepBody(props: {
     return (
       <>
         <StepText>
-          {gt(
-            "Step {number} of {count}: {title}. It takes a few minutes; you can leave T3 Code, and a notification shows the progress.",
-            { number: job.stepNumber, count: job.stepCount, title: jobStepTitle(job, m) },
-          )}
+          {gt`Step ${{ number: job.stepNumber }} of ${{ count: job.stepCount }}: ${{ title: jobStepTitle(job, m) }}. It takes a few minutes; you can leave T3 Code, and a notification shows the progress.`}
         </StepText>
-        <Button label={gt("Cancel")} tone="text" onPress={props.onCancel} />
+        <Button label={gt`Cancel`} tone="text" onPress={props.onCancel} />
       </>
     );
   }
@@ -471,7 +451,7 @@ function InstallStepBody(props: {
         </T>
       </StepText>
       <Button
-        label={job?.error ? gt("Try again") : gt("Install")}
+        label={job?.error ? gt`Try again` : gt`Install`}
         tone="primary"
         loading={props.busy}
         onPress={props.onInstall}
@@ -513,16 +493,16 @@ function SignInStepBody(props: {
           </T>
         </StepText>
         <AppTextInput
-          accessibilityLabel={gt("Sign-in code")}
+          accessibilityLabel={gt`Sign-in code`}
           autoCapitalize="none"
           autoCorrect={false}
-          placeholder={gt("Code", { $context: "sign-in code" })}
+          placeholder={gt({ context: "sign-in code" })`Code`}
           value={code}
           onChangeText={setCode}
         />
         <View className="flex-row flex-wrap gap-2">
           <Button
-            label={gt("Submit code")}
+            label={gt`Submit code`}
             tone="primary"
             disabled={code.trim().length === 0}
             onPress={() => {
@@ -532,12 +512,12 @@ function SignInStepBody(props: {
           />
           {login.manualUrl ? (
             <Button
-              label={gt("Open again")}
+              label={gt`Open again`}
               tone="text"
               onPress={() => void Linking.openURL(manualUrl)}
             />
           ) : null}
-          <Button label={gt("Cancel")} tone="text" onPress={() => native.cancelLogin()} />
+          <Button label={gt`Cancel`} tone="text" onPress={() => native.cancelLogin()} />
         </View>
       </>
     );
@@ -553,7 +533,7 @@ function SignInStepBody(props: {
         <T>Use the Claude account that has Claude Code. Your browser opens to sign in.</T>
       </StepText>
       <Button
-        label={gt("Sign in")}
+        label={gt`Sign in`}
         tone="primary"
         onPress={() => void requestNotifications().then(() => native.startLogin())}
       />

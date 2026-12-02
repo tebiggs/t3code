@@ -1,10 +1,13 @@
-import { decodeOptions, msg, useMessages } from "gt-react-native";
+import { mFallback, msg, type Msg, useMessages } from "gt-react-native";
 import { useEffect } from "react";
 
 import { deviceRuntime } from "./device-runtime";
 
-/** The English the device runtime's Kotlin passes to `localized()`, character for character. */
-const NATIVE_TEXT: ReadonlyArray<string> = [
+/**
+ * The English the device runtime's Kotlin passes to `localized()`, character for character.
+ * A `msg()` string is literal text, so each `{name}` reaches Kotlin for it to fill in.
+ */
+const NATIVE_TEXT: ReadonlyArray<string | Msg> = [
   // Install and update steps.
   msg("Downloading Ubuntu"),
   msg("Installing Ubuntu packages"),
@@ -45,7 +48,7 @@ const NATIVE_TEXT: ReadonlyArray<string> = [
   msg("Other apps"),
   // Requests from agents.
   msg("Allow {access}?"),
-  msg("Allow", { $context: "verb, confirm button" }),
+  msg({ context: "verb, confirm button" })`Allow`,
   msg("Don't allow"),
   msg("An agent or another device using this phone's server asked for this."),
   msg("An agent wants to run {command}. Tap to answer."),
@@ -65,28 +68,13 @@ const NATIVE_TEXT: ReadonlyArray<string> = [
   msg("Links, shares and permissions that agents ask for while T3 Code isn't on screen."),
 ];
 
-function english(message: string): string {
-  const source = decodeOptions(message)?.$_source;
-  return typeof source === "string" ? source : message;
-}
-
-/** Keeps each `{name}` for Kotlin to fill in. */
-function placeholders(text: string): Record<string, string> {
-  return Object.fromEntries([...text.matchAll(/\{(\w+)\}/g)].map(([token, name]) => [name, token]));
-}
-
 /** Sends the device runtime its notification, dialog and error text in the app's language. */
 export function useDeviceRuntimeText() {
   const resolve = useMessages();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Android shows the module's notifications and dialogs from its own copy of the text
   useEffect(() => {
     deviceRuntime?.setText(
-      Object.fromEntries(
-        NATIVE_TEXT.map((message) => {
-          const source = english(message);
-          return [source, resolve(message, placeholders(source))];
-        }),
-      ),
+      Object.fromEntries(NATIVE_TEXT.map((message) => [mFallback(message), resolve(message)])),
     );
   }, [resolve]);
 }

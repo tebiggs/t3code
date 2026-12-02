@@ -1,4 +1,4 @@
-import { msg, T, useGT, useMessages } from "gt-react-native";
+import { msg, type Msg, T, useGT, useMessages } from "gt-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { AppState, Linking, PermissionsAndroid } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,7 +29,7 @@ const CATEGORIES: Readonly<Record<string, { readonly label: string; readonly com
 
 const POLICIES: ReadonlyArray<{
   readonly policy: AgentAccessPolicy;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly description: string;
 }> = [
   {
@@ -44,7 +44,7 @@ const POLICIES: ReadonlyArray<{
   },
   {
     policy: "deny",
-    label: msg("Never", { $context: "agent access policy" }),
+    label: msg({ context: "agent access policy" })`Never`,
     description: msg("These commands are refused."),
   },
 ];
@@ -90,7 +90,7 @@ export function AgentAccessRouteScreen() {
   };
 
   return (
-    <SettingsScreen title={gt("Agent access")}>
+    <SettingsScreen title={gt`Agent access`}>
       <ScreenScrollView
         contentInsetAdjustmentBehavior="automatic"
         className="flex-1"
@@ -116,10 +116,8 @@ export function AgentAccessRouteScreen() {
                 category.policy === "deny"
                   ? meta.commands
                   : category.granted
-                    ? gt("{commands}. Android allows it.", { commands: meta.commands })
-                    : gt("{commands}. Android hasn't allowed T3 Code yet.", {
-                        commands: meta.commands,
-                      })
+                    ? gt`${{ commands: meta.commands }}. Android allows it.`
+                    : gt`${{ commands: meta.commands }}. Android hasn't allowed T3 Code yet.`
               }
             >
               {POLICIES.map((choice, index) => (
@@ -135,7 +133,7 @@ export function AgentAccessRouteScreen() {
               {category.policy !== "deny" && !category.granted ? (
                 <ListRow
                   icon="exclamationmark.circle"
-                  label={gt("Allow in Android")}
+                  label={gt`Allow in Android`}
                   onPress={() =>
                     void requestAndroidAccess(category).then(() => setCategories(read()))
                   }

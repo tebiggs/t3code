@@ -22,7 +22,7 @@ export function PhoneFolderShortcuts(props: { readonly onPick: (path: string) =>
           <Pressable
             key={shortcut.path}
             accessibilityRole="button"
-            accessibilityLabel={gt("Browse {folder}", { folder: m(shortcut.label) })}
+            accessibilityLabel={gt`Browse ${{ folder: m(shortcut.label) }}`}
             onPress={() => props.onPick(shortcut.path)}
             className="h-8 justify-center rounded-full bg-grouped-card px-3 active:opacity-70"
           >
