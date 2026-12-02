@@ -50,11 +50,8 @@ function EnvironmentPowerChip(props: {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={gt("{environment}, {state}", {
-        environment: props.environment.environmentLabel,
-        state: label,
-      })}
-      accessibilityHint={gt("Opens sleep and wake controls")}
+      accessibilityLabel={gt`${{ environment: props.environment.environmentLabel }}, ${{ state: label }}`}
+      accessibilityHint={gt`Opens sleep and wake controls`}
       onPress={() => props.onPress(props.environment.environmentId)}
       className="h-8 flex-row items-center gap-1.5 rounded-lg border border-border bg-subtle pl-2.5 pr-2 active:opacity-70"
     >

@@ -82,10 +82,7 @@ const ensureRelayClient = createRuntimeCommand(connectionAtomRuntime, {
     if (status.status === "unsupported") {
       return yield* new PhoneSharingError({
         message: m(
-          msg("T3 Connect has no relay client for {platform}-{arch}.", {
-            platform: status.platform,
-            arch: status.arch,
-          }),
+          msg`T3 Connect has no relay client for ${{ platform: status.platform }}-${{ arch: status.arch }}.`,
         ),
       });
     }

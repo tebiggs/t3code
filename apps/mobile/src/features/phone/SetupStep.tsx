@@ -15,16 +15,16 @@ export function StepRow(props: {
   readonly children: ReactNode;
 }) {
   const gt = useGT();
-  const step = { number: props.number, title: props.title };
+  const { number, title } = props;
   return (
     <View
       accessible={props.children === null}
       accessibilityLabel={
         props.state === "done"
-          ? gt("Step {number}, {title}, done", step)
+          ? gt`Step ${{ number }}, ${{ title }}, done`
           : props.state === "current"
-            ? gt("Step {number}, {title}, current step", step)
-            : gt("Step {number}, {title}, not started", step)
+            ? gt`Step ${{ number }}, ${{ title }}, current step`
+            : gt`Step ${{ number }}, ${{ title }}, not started`
       }
       className="flex-row gap-3 px-4 py-3"
     >

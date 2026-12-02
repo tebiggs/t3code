@@ -30,22 +30,17 @@ export function EnvironmentPowerSettingsSection(props: { readonly environmentId:
 
   return (
     <SettingsSection
-      title={gt("Sleep and wake")}
+      title={gt`Sleep and wake`}
       footer={
         settings
-          ? gt(
-              "Wake sends a Wake-on-LAN packet from the machine you choose, which must be on the same network and have {python} (or PowerShell on Windows). Sleep runs on this machine through its own connection. Custom commands replace either one and run on the chosen machine.",
-              { python: "python3" },
-            )
+          ? gt`Wake sends a Wake-on-LAN packet from the machine you choose, which must be on the same network and have ${{ python: "python3" }} (or PowerShell on Windows). Sleep runs on this machine through its own connection. Custom commands replace either one and run on the chosen machine.`
           : undefined
       }
     >
       <SettingsSwitchRow
         icon="moon"
-        label={gt("Sleep and wake from home")}
-        subtitle={gt(
-          "Adds a status chip above your threads. While this machine is asleep, T3 Code stops reconnecting to it.",
-        )}
+        label={gt`Sleep and wake from home`}
+        subtitle={gt`Adds a status chip above your threads. While this machine is asleep, T3 Code stops reconnecting to it.`}
         value={settings !== undefined}
         onValueChange={(enabled) =>
           setEnvironmentPowerSettings(
@@ -118,8 +113,8 @@ function PowerSettingsFields(props: {
       <Menu
         accessible
         accessibilityRole="button"
-        accessibilityLabel={gt("Wake through")}
-        title={gt("Wake through")}
+        accessibilityLabel={gt`Wake through`}
+        title={gt`Wake through`}
         actions={props.candidates.map((environment) => ({
           id: environment.environmentId,
           title: environment.environmentLabel,
@@ -138,8 +133,8 @@ function PowerSettingsFields(props: {
       >
         <ListRowLayout
           icon="server.rack"
-          label={gt("Wake through")}
-          description={relay?.environmentLabel ?? gt("Choose a machine on the same network")}
+          label={gt`Wake through`}
+          description={relay?.environmentLabel ?? gt`Choose a machine on the same network`}
           disabled={props.candidates.length === 0}
           accessory={
             <SymbolView name="chevron.down" size={14} tintColorClassName="accent-icon-muted" />
@@ -149,7 +144,7 @@ function PowerSettingsFields(props: {
       <View className="gap-3 px-4 pb-4">
         <View className="gap-1">
           <ConnectionFormField
-            label={gt("MAC address")}
+            label={gt`MAC address`}
             autoCapitalize="none"
             autoCorrect={false}
             placeholder="1a:2b:3c:4d:5e:6f"
@@ -159,54 +154,41 @@ function PowerSettingsFields(props: {
           />
           <Text textRole="label" className="px-1 text-foreground-muted">
             {macInvalid
-              ? gt("Enter 12 hex digits, for example {example}.", { example: "1a:2b:3c:4d:5e:6f" })
-              : gt(
-                  "The wired network adapter of this machine. On Windows, run {windowsCommand}; on macOS or Linux, {linuxCommand} or {otherCommand}.",
-                  {
-                    windowsCommand: "getmac /v",
-                    linuxCommand: "ip link",
-                    otherCommand: "ifconfig",
-                  },
-                )}
+              ? gt`Enter 12 hex digits, for example ${{ example: "1a:2b:3c:4d:5e:6f" }}.`
+              : gt`The wired network adapter of this machine. On Windows, run ${{ windowsCommand: "getmac /v" }}; on macOS or Linux, ${{ linuxCommand: "ip link" }} or ${{ otherCommand: "ifconfig" }}.`}
           </Text>
         </View>
         <View className="gap-1">
           <ConnectionFormField
-            label={gt("Local address (optional)")}
+            label={gt`Local address (optional)`}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
-            placeholder={gt("{address} or {addressWithPort}", {
-              address: "192.168.1.20",
-              addressWithPort: "192.168.1.20:3773",
-            })}
+            placeholder={gt`${{ address: "192.168.1.20" }} or ${{ addressWithPort: "192.168.1.20:3773" }}`}
             value={localAddress}
             onChangeText={setLocalAddress}
             onEndEditing={saveLocalAddress}
           />
           <Text textRole="label" className="px-1 text-foreground-muted">
             {localAddressInvalid
-              ? gt("Enter a host name or IPv4 address, with an optional {port}.", { port: ":port" })
-              : gt(
-                  "Lets the machine you wake through tell within seconds whether this one is asleep when the app starts. In T3 Code on this machine, turn on Network access, and let the port ({port} unless you add one) through its firewall.",
-                  { port: "3773" },
-                )}
+              ? gt`Enter a host name or IPv4 address, with an optional ${{ port: ":port" }}.`
+              : gt`Lets the machine you wake through tell within seconds whether this one is asleep when the app starts. In T3 Code on this machine, turn on Network access, and let the port (${{ port: "3773" }} unless you add one) through its firewall.`}
           </Text>
         </View>
         <ConnectionFormField
-          label={gt("Custom wake command (optional)")}
+          label={gt`Custom wake command (optional)`}
           autoCapitalize="none"
           autoCorrect={false}
-          placeholder={gt("Built-in Wake-on-LAN")}
+          placeholder={gt`Built-in Wake-on-LAN`}
           value={wakeCommand}
           onChangeText={setWakeCommand}
           onEndEditing={() => saveCommand("wakeCommand", wakeCommand)}
         />
         <ConnectionFormField
-          label={gt("Custom sleep command (optional)")}
+          label={gt`Custom sleep command (optional)`}
           autoCapitalize="none"
           autoCorrect={false}
-          placeholder={gt("Built-in sleep on this machine")}
+          placeholder={gt`Built-in sleep on this machine`}
           value={sleepCommand}
           onChangeText={setSleepCommand}
           onEndEditing={() => saveCommand("sleepCommand", sleepCommand)}

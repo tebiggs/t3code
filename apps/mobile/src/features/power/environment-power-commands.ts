@@ -179,9 +179,7 @@ const runToSuccess = Effect.fn("EnvironmentPower.runToSuccess")(function* (comma
   const detail =
     result?.message ??
     lastOutputLine(output) ??
-    (result?.exitCode != null
-      ? m(msg("Exited with code {code}.", { code: result.exitCode }))
-      : null);
+    (result?.exitCode != null ? m(msg`Exited with code ${{ code: result.exitCode }}.`) : null);
   return yield* new PowerCommandError({ message: detail ?? m(msg("The command did not finish.")) });
 });
 

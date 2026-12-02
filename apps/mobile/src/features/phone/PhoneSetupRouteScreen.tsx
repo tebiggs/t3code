@@ -15,7 +15,7 @@ export function PhoneSetupRouteScreen() {
 function PhoneSetupUnavailable() {
   const gt = useGT();
   return (
-    <SettingsScreen title={gt("Run on this phone")}>
+    <SettingsScreen title={gt`Run on this phone`}>
       <Text className="px-7 pt-4 text-sm text-foreground-muted">
         <T>Running agents on the phone itself needs the Android app on a 64-bit phone.</T>
       </Text>

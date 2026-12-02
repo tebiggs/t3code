@@ -38,7 +38,7 @@ import {
 type SharingChoice = "off" | EnvironmentSharingMode;
 
 const SHARING_CHOICES = [
-  { value: "off", label: msg("Off", { $context: "sharing is turned off" }) },
+  { value: "off", label: msg({ context: "sharing is turned off" })`Off` },
   { value: "view-only", label: msg("View only") },
   { value: "full-control", label: msg("Full control") },
 ] as const;
@@ -78,10 +78,7 @@ function sharingText(
   const mode = resolve(MODE_LABEL[sharing.mode]);
   if (sharing.modeChangePending) {
     return resolve(
-      msg(
-        "{mode} is set, but devices signed in before the change may keep their old access. Tap {mode} to try again.",
-        { mode },
-      ),
+      msg`${{ mode }} is set, but devices signed in before the change may keep their old access. Tap ${{ mode }} to try again.`,
     );
   }
   if (sharing.cloudUserId !== null && sharing.cloudUserId !== accountId) {
@@ -90,19 +87,11 @@ function sharingText(
   const reachability = sharing.reachability;
   if (reachability?.status === "unreachable") {
     return resolve(
-      msg("{mode}, but other devices can't connect yet: {reason}", {
-        mode,
-        reason: reachability.reason,
-      }),
+      msg`${{ mode }}, but other devices can't connect yet: ${{ reason: reachability.reason }}`,
     );
   }
   if (reachability?.status === "reachable") {
-    return resolve(
-      msg("{mode}. {reachability}.", {
-        mode,
-        reachability: formatConnectReachable(reachability),
-      }),
-    );
+    return resolve(msg`${{ mode }}. ${{ reachability: formatConnectReachable(reachability) }}.`);
   }
   return sharing.mode === "view-only"
     ? resolve(
@@ -193,7 +182,7 @@ function ConfiguredPhoneSharingSection(props: { readonly environmentId: Environm
   const share = async (mode: EnvironmentSharingMode) => {
     const token = userId ? await getToken(resolveRelayClerkTokenOptions()).catch(() => null) : null;
     if (!token || !userId) {
-      setActionError(gt("Couldn't get a T3 Connect sign-in. Sign in again under Settings."));
+      setActionError(gt`Couldn't get a T3 Connect sign-in. Sign in again under Settings.`);
       finish();
       return;
     }
@@ -265,14 +254,12 @@ function ConfiguredPhoneSharingSection(props: { readonly environmentId: Environm
     if (choice === "off") {
       if (selected === "off") return;
       Dialog.alert(
-        gt("Stop sharing this phone?"),
-        gt(
-          "Stops the tunnel and signs out every other device, so they lose access to this phone's server. Your threads stay here, and so does anything another device changed or installed while it was shared.",
-        ),
+        gt`Stop sharing this phone?`,
+        gt`Stops the tunnel and signs out every other device, so they lose access to this phone's server. Your threads stay here, and so does anything another device changed or installed while it was shared.`,
         [
-          { text: gt("Cancel"), style: "cancel" },
+          { text: gt`Cancel`, style: "cancel" },
           {
-            text: gt("Stop sharing"),
+            text: gt`Stop sharing`,
             style: "destructive",
             onPress: () => run("stop", stopSharing),
           },
@@ -283,26 +270,26 @@ function ConfiguredPhoneSharingSection(props: { readonly environmentId: Environm
     if (selected === "off") {
       if (!isSignedIn) {
         Dialog.alert(
-          gt("Sign in to T3 Connect"),
-          gt("Sharing uses your T3 Connect account. Sign in, then turn sharing on."),
+          gt`Sign in to T3 Connect`,
+          gt`Sharing uses your T3 Connect account. Sign in, then turn sharing on.`,
           [
-            { text: gt("Cancel"), style: "cancel" },
-            { text: gt("Continue"), onPress: () => navigation.navigate("SettingsAuth") },
+            { text: gt`Cancel`, style: "cancel" },
+            { text: gt`Continue`, onPress: () => navigation.navigate("SettingsAuth") },
           ],
         );
         return;
       }
       Dialog.alert(
         choice === "view-only"
-          ? gt("Share this phone View only?")
-          : gt("Give full control of this phone?"),
+          ? gt`Share this phone View only?`
+          : gt`Give full control of this phone?`,
         [
           m(choice === "view-only" ? VIEW_ONLY_WARNING : FULL_CONTROL_WARNING),
           m(FIRST_SHARE_NOTE),
         ].join("\n\n"),
         [
-          { text: gt("Cancel"), style: "cancel" },
-          { text: gt("Share"), onPress: () => run("share", () => share(choice)) },
+          { text: gt`Cancel`, style: "cancel" },
+          { text: gt`Share`, onPress: () => run("share", () => share(choice)) },
         ],
       );
       return;
@@ -313,22 +300,22 @@ function ConfiguredPhoneSharingSection(props: { readonly environmentId: Environm
       return;
     }
     Dialog.alert(
-      choice === "view-only" ? gt("Switch to View only?") : gt("Give full control of this phone?"),
+      choice === "view-only" ? gt`Switch to View only?` : gt`Give full control of this phone?`,
       (choice === "view-only"
         ? [
-            gt("Signs out every other device. When they reconnect they can only read."),
+            gt`Signs out every other device. When they reconnect they can only read.`,
             m(VIEW_ONLY_WARNING),
-            gt("Anything another device changed or installed while it had full control stays."),
+            gt`Anything another device changed or installed while it had full control stays.`,
           ]
         : [
-            gt("Signs out every other device. When they reconnect they have full control."),
+            gt`Signs out every other device. When they reconnect they have full control.`,
             m(FULL_CONTROL_WARNING),
           ]
       ).join("\n\n"),
       [
-        { text: gt("Cancel"), style: "cancel" },
+        { text: gt`Cancel`, style: "cancel" },
         {
-          text: choice === "view-only" ? gt("Switch to View only") : gt("Give full control"),
+          text: choice === "view-only" ? gt`Switch to View only` : gt`Give full control`,
           ...(choice === "view-only" ? {} : { style: "destructive" as const }),
           onPress: () => run("mode", () => changeMode(choice)),
         },
@@ -337,36 +324,32 @@ function ConfiguredPhoneSharingSection(props: { readonly environmentId: Environm
   };
 
   const status = !connected
-    ? gt("Start the server on this phone first.")
+    ? gt`Start the server on this phone first.`
     : busy === "share"
-      ? gt("Sharing…")
+      ? gt`Sharing…`
       : busy === "stop"
-        ? gt("Stopping…")
+        ? gt`Stopping…`
         : busy === "mode"
-          ? gt("Signing out other devices…")
+          ? gt`Signing out other devices…`
           : stopUnfinished
-            ? gt(
-                "Still stopping. Other devices may have access until this finishes. Tap Off to try again.",
-              )
+            ? gt`Still stopping. Other devices may have access until this finishes. Tap Off to try again.`
             : verifying
-              ? gt("On. Checking that other devices can connect, for up to a minute.")
+              ? gt`On. Checking that other devices can connect, for up to a minute.`
               : sharing === null
                 ? readError === null
-                  ? gt("Checking…")
-                  : gt("Couldn't check.")
+                  ? gt`Checking…`
+                  : gt`Couldn't check.`
                 : !sharing.shared && record?.phase === "listed"
-                  ? gt("Off. {detail}", { detail: m(PHONE_STILL_LISTED) })
+                  ? gt`Off. ${{ detail: m(PHONE_STILL_LISTED) }}`
                   : sharingText(sharing, userId, m);
 
   return (
     <SettingsSection
-      title={gt("Other devices")}
+      title={gt`Other devices`}
       footer={
         actionError ??
         readError ??
-        gt(
-          "The server listens only on this phone, so nothing on your network can connect to it directly. While it's shared, a tunnel gives it a public T3 Connect address, and connecting takes a sign-in to the account it's shared with.",
-        )
+        gt`The server listens only on this phone, so nothing on your network can connect to it directly. While it's shared, a tunnel gives it a public T3 Connect address, and connecting takes a sign-in to the account it's shared with.`
       }
     >
       <View className="gap-3 p-4">

@@ -154,11 +154,9 @@ async function launchPhoneServer(port: number, stillWanted: () => boolean): Prom
     const log = deviceServer.logTail();
     throw new Error(
       log.length > 0
-        ? m(msg("T3 Code didn't start on port {port}:\n{log}", { port, log }))
+        ? m(msg`T3 Code didn't start on port ${{ port }}:\n${{ log }}`)
         : m(
-            msg("T3 Code didn't start on port {port}. Its log is under Show log in phone setup.", {
-              port,
-            }),
+            msg`T3 Code didn't start on port ${{ port }}. Its log is under Show log in phone setup.`,
           ),
     );
   }

@@ -23,10 +23,7 @@ export function confirmPhoneServerReplacement(port: number, locale: string, conn
   Dialog.alert(
     m(msg("Replace this phone's other server?")),
     m(
-      msg(
-        "Connecting removes {names} from your environments. If Termux still runs that server, stop it there or uninstall Termux; its threads stay in Termux.",
-        { names },
-      ),
+      msg`Connecting removes ${{ names }} from your environments. If Termux still runs that server, stop it there or uninstall Termux; its threads stay in Termux.`,
     ),
     [
       { text: m(msg("Cancel")), style: "cancel" },

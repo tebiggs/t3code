@@ -37,7 +37,7 @@ function registrationText(state: ForkPushRegistrationState, resolve: MessageReso
     case "stopped":
       return resolve(msg("Stopped on this phone."));
     case "failed":
-      return resolve(msg("Couldn't register: {error}", { error: state.error }));
+      return resolve(msg`Couldn't register: ${{ error: state.error }}`);
   }
 }
 
@@ -58,16 +58,14 @@ export function ForkPushSettingsSection() {
 
   return (
     <SettingsSection
-      title={gt("Push host")}
-      footer={gt(
-        "The environment started with an FCM key sends this phone's notifications. Others reach it through a link to it in Settings → Environments → Linked environments; links last 30 days.",
-      )}
+      title={gt`Push host`}
+      footer={gt`The environment started with an FCM key sends this phone's notifications. Others reach it through a link to it in Settings → Environments → Linked environments; links last 30 days.`}
     >
       {host === undefined ? (
         <SettingsRow
           icon="slash.circle"
-          label={gt("No push host")}
-          value={gt("None of your connected environments holds an FCM key.")}
+          label={gt`No push host`}
+          value={gt`None of your connected environments holds an FCM key.`}
           valuePosition="below"
         />
       ) : (
@@ -117,8 +115,8 @@ function HostRows(props: {
         .catch(() => null);
       if (permission?.type !== "granted") {
         Dialog.alert(
-          gt("Notifications are off"),
-          gt("Allow notifications for T3 Code in Android Settings, then come back here."),
+          gt`Notifications are off`,
+          gt`Allow notifications for T3 Code in Android Settings, then come back here.`,
         );
         return;
       }
@@ -149,14 +147,14 @@ function HostRows(props: {
       {registration.kind === "registered" ? (
         <SettingsRow
           icon="bolt.circle"
-          label={gt("Send a test notification")}
+          label={gt`Send a test notification`}
           onPress={() =>
             void sendTest({
               environmentId: props.environmentId,
               input: { deviceId: registration.deviceId },
             }).then((result) => {
               if (result._tag === "Failure") {
-                Dialog.alert(gt("Test failed"), String(squashAtomCommandFailure(result)));
+                Dialog.alert(gt`Test failed`, String(squashAtomCommandFailure(result)));
               }
             })
           }
@@ -165,14 +163,14 @@ function HostRows(props: {
       {registration.kind === "stopped" ? (
         <SettingsRow
           icon="bell.badge"
-          label={gt("Turn on notifications on this phone")}
+          label={gt`Turn on notifications on this phone`}
           disabled={!canRegister}
           onPress={() => void turnOn()}
         />
       ) : (
         <SettingsRow
           icon="slash.circle"
-          label={gt("Stop notifications on this phone")}
+          label={gt`Stop notifications on this phone`}
           disabled={!canRegister}
           onPress={() => void stop()}
         />
@@ -197,15 +195,10 @@ function senderText(
   const expires = status.host ? new Date(status.host.linkExpiresAt).toLocaleDateString() : "";
   const text =
     status.role === "sender" && sendsToHost
-      ? resolve(msg("Sends to {host}. Link expires {expires}.", { host, expires }))
+      ? resolve(msg`Sends to ${{ host }}. Link expires ${{ expires }}.`)
       : sendsToHost && status.error !== null
-        ? resolve(
-            msg("Can't reach {host}: {error} Link it again to renew.", {
-              host,
-              error: status.error,
-            }),
-          )
-        : resolve(msg("Not linked to {host}, so its threads don't notify.", { host }));
+        ? resolve(msg`Can't reach ${{ host }}: ${{ error: status.error }} Link it again to renew.`)
+        : resolve(msg`Not linked to ${{ host }}, so its threads don't notify.`);
   return status.publishingOff ? `${text} ${resolve(PUBLISHING_OFF)}` : text;
 }
 

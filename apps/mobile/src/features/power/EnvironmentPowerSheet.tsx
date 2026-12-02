@@ -1,6 +1,6 @@
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import type { EnvironmentId } from "@t3tools/contracts";
-import { T, useGT, useMessages } from "gt-react-native";
+import { part, plural, T, useGT, useMessages } from "gt-react-native";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -45,7 +45,7 @@ export function EnvironmentPowerSheet({
   const settings = useEnvironmentPowerSettings()[environmentId];
   const runtime = useEnvironmentPowerRuntime(environmentId);
   const environment = environments.find((entry) => entry.environmentId === environmentId);
-  const label = environment?.environmentLabel ?? gt("Environment");
+  const label = environment?.environmentLabel ?? gt`Environment`;
   const status: PowerStatus = environment
     ? powerStatus(runtime, {
         phase: environment.connectionState,
@@ -59,8 +59,8 @@ export function EnvironmentPowerSheet({
     const runner = environments.find((entry) => entry.environmentId === target.environmentId);
     if (runner?.isEnabled === true && runner.connectionState === "connected") return null;
     return runner === undefined
-      ? gt("The machine that sends it isn't connected.")
-      : gt("{machine} isn't connected.", { machine: runner.environmentLabel });
+      ? gt`The machine that sends it isn't connected.`
+      : gt`${{ machine: runner.environmentLabel }} isn't connected.`;
   };
   const busy = status === "waking" || status === "sleeping";
   const notice =
@@ -80,23 +80,23 @@ export function EnvironmentPowerSheet({
   const detail = (() => {
     switch (status) {
       case "awake":
-        return gt("Connected");
+        return gt`Connected`;
       case "asleep":
         return runtime.asleepSince === null
-          ? gt("Not reachable")
-          : gt("Not reachable since {time}", { time: formatTime(runtime.asleepSince) });
+          ? gt`Not reachable`
+          : gt`Not reachable since ${{ time: formatTime(runtime.asleepSince) }}`;
       case "waking":
-        return gt("Wake sent. Waiting for it to connect…");
+        return gt`Wake sent. Waiting for it to connect…`;
       case "sleeping":
         return runtime.deadline === null
-          ? gt("Asking it to sleep…")
-          : gt("Sleep sent. Waiting for it to stop answering…");
+          ? gt`Asking it to sleep…`
+          : gt`Sleep sent. Waiting for it to stop answering…`;
       case "checking":
-        return gt("Checking whether it's awake…");
+        return gt`Checking whether it's awake…`;
       case "offline":
-        return gt("Your phone is offline.");
+        return gt`Your phone is offline.`;
       case "blocked":
-        return environment?.connectionError ?? gt("Check this machine in Settings.");
+        return environment?.connectionError ?? gt`Check this machine in Settings.`;
     }
   })();
 
@@ -110,15 +110,18 @@ export function EnvironmentPowerSheet({
       return;
     }
     Dialog.alert(
-      gt("Put {machine} to sleep?", { machine: label }),
-      gt(
-        "{count, plural, one {{count} thread is still working on {machine}. Sleeping will interrupt it.} other {{count} threads are still working on {machine}. Sleeping will interrupt them.}}",
-        { count: active, machine: label },
-      ),
-      [
-        { text: gt("Cancel"), style: "cancel" },
+      gt`Put ${{ machine: label }} to sleep?`,
+      gt`${plural(
+        { count: active },
         {
-          text: gt("Sleep", { $context: "verb, puts a machine to sleep" }),
+          one: part`${{ count: active }} thread is still working on ${{ machine: label }}. Sleeping will interrupt it.`,
+          other: part`${{ count: active }} threads are still working on ${{ machine: label }}. Sleeping will interrupt them.`,
+        },
+      )}`,
+      [
+        { text: gt`Cancel`, style: "cancel" },
+        {
+          text: gt({ context: "verb, puts a machine to sleep" })`Sleep`,
           style: "destructive",
           onPress: () => void sleepEnvironment(environmentId),
         },
@@ -152,7 +155,7 @@ export function EnvironmentPowerSheet({
             </Text>
           </View>
           <ThemedSwitch
-            accessibilityLabel={gt("{machine} awake", { machine: label })}
+            accessibilityLabel={gt`${{ machine: label }} awake`}
             disabled={!canToggle}
             value={status === "awake" || status === "waking"}
             onValueChange={(awake) => {
@@ -173,10 +176,8 @@ export function EnvironmentPowerSheet({
         ) : null}
         <Text textRole="label" className="px-1 text-foreground-muted">
           {status === "asleep"
-            ? gt(
-                "Turn on to wake it. It usually answers in about 10 seconds, or a minute or more after a full shutdown.",
-              )
-            : gt("Turn off to put it to sleep. While it's asleep, T3 Code won't try to reconnect.")}
+            ? gt`Turn on to wake it. It usually answers in about 10 seconds, or a minute or more after a full shutdown.`
+            : gt`Turn off to put it to sleep. While it's asleep, T3 Code won't try to reconnect.`}
         </Text>
         <Pressable
           accessibilityRole="button"

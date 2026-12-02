@@ -25,20 +25,17 @@ export function PhoneServerChip(props: { readonly className?: string }) {
   if (settings === null || !phone?.isEnabled) return null;
   if (phone.connectionState === "connected" || phone.connectionState === "connecting") return null;
   const label = runtime.starting
-    ? gt("Starting…")
+    ? gt`Starting…`
     : runtime.error
-      ? gt("Can't start")
-      : gt("Stopped", { $context: "server state" });
+      ? gt`Can't start`
+      : gt({ context: "server state" })`Stopped`;
 
   return (
     <View className={cn("flex-row px-5 pb-2.5", props.className)}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={gt("{environment}, {state}", {
-          environment: phone.environmentLabel,
-          state: label,
-        })}
-        accessibilityHint={runtime.error ? gt("Opens phone setup") : gt("Starts the server")}
+        accessibilityLabel={gt`${{ environment: phone.environmentLabel }}, ${{ state: label }}`}
+        accessibilityHint={runtime.error ? gt`Opens phone setup` : gt`Starts the server`}
         disabled={runtime.starting}
         onPress={() => {
           if (runtime.error) navigation.navigate("PhoneSetup");
