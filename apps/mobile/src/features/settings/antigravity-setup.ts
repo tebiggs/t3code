@@ -18,6 +18,8 @@ export type AntigravityInstallAction =
   | "installManaged";
 
 export interface AntigravitySetupView {
+  /** False for a custom executable, which the shared managed install never touches. */
+  readonly managesRuntime: boolean;
   readonly installActive: boolean;
   readonly installed: boolean;
   /** Install, retry, update or reinstall the managed runtime; null when none applies. */
@@ -37,11 +39,12 @@ export function antigravitySetupView(input: {
   readonly installation: ProviderInstallState | null | undefined;
 }): AntigravitySetupView {
   const { provider, installation } = input;
-  const installActive =
-    installation?.phase === "downloading" ||
-    installation?.phase === "extracting" ||
-    installation?.phase === "verifying";
   const usesCustomBinary = configuredBinaryPath(input.instance?.config) !== "";
+  const installActive =
+    !usesCustomBinary &&
+    (installation?.phase === "downloading" ||
+      installation?.phase === "extracting" ||
+      installation?.phase === "verifying");
   const installed =
     provider.installed || (!usesCustomBinary && installation?.installedVersion != null);
   // The server refuses to install or remove the managed runtime for a custom executable.
@@ -58,6 +61,7 @@ export function antigravitySetupView(input: {
             ? "retry"
             : "install";
   return {
+    managesRuntime: !usesCustomBinary,
     installActive,
     installed,
     installAction,

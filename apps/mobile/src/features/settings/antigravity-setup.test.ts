@@ -45,6 +45,7 @@ describe("antigravitySetupView", () => {
     const view = (state: ProviderInstallState) =>
       antigravitySetupView({ provider: provider(), instance: undefined, installation: state });
     expect(view(installation())).toEqual({
+      managesRuntime: true,
       installActive: false,
       installed: false,
       installAction: "install",
@@ -78,6 +79,7 @@ describe("antigravitySetupView", () => {
         installation: installation({ version, installedVersion: "1.5.0", canRemove: true }),
       });
     expect(view("1.6.0")).toEqual({
+      managesRuntime: true,
       installActive: false,
       installed: true,
       installAction: "update",
@@ -94,11 +96,22 @@ describe("antigravitySetupView", () => {
         installation: installation(),
       }),
     ).toEqual({
+      managesRuntime: true,
       installActive: false,
       installed: true,
       installAction: "installManaged",
       canRemove: false,
     });
+  });
+
+  it("ignores another instance's managed download when a custom binary path is set", () => {
+    expect(
+      antigravitySetupView({
+        provider: provider({ installed: true }),
+        instance: { driver, config: { binaryPath: "/opt/agy" } },
+        installation: installation({ phase: "downloading", operationId: "op-1" }),
+      }),
+    ).toMatchObject({ managesRuntime: false, installActive: false, installAction: null });
   });
 
   it("does not count or manage a downloaded runtime when a custom binary path is set", () => {
@@ -113,7 +126,13 @@ describe("antigravitySetupView", () => {
         instance: { driver, config: { binaryPath: "/opt/agy" } },
         installation: state,
       }),
-    ).toEqual({ installActive: false, installed: false, installAction: null, canRemove: false });
+    ).toEqual({
+      managesRuntime: false,
+      installActive: false,
+      installed: false,
+      installAction: null,
+      canRemove: false,
+    });
   });
 
   it("offers nothing to install when the server cannot install this provider", () => {

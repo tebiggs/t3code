@@ -198,19 +198,22 @@ function AntigravityProviderAccount({
     policy: environment.serverConfig.managedPolicy,
   });
   const { mutation } = toggle;
+  const view = antigravitySetupView({
+    provider,
+    instance: providerInstances[instanceId],
+    installation,
+  });
   const setup: ProviderSetupControls = {
     enabled: toggle.enabled,
-    view: antigravitySetupView({
-      provider,
-      instance: providerInstances[instanceId],
-      installation,
-    }),
-    installation,
+    view,
+    // Every instance without a custom executable shares one managed install.
+    installation: view.managesRuntime ? installation : null,
     queryError: installQuery.error,
     install: () => startInstall(target),
-    cancelInstall: operationId
-      ? () => cancelInstall({ environmentId, input: { instanceId, operationId } })
-      : null,
+    cancelInstall:
+      view.managesRuntime && operationId
+        ? () => cancelInstall({ environmentId, input: { instanceId, operationId } })
+        : null,
     removeRuntime: () => removeInstall(target),
     toggleEnabled: mutation
       ? () =>
@@ -382,7 +385,7 @@ function ProviderAccount({
       ? installation.message
       : null;
   const missingRuntime =
-    !setup || !provider.enabled || setup.view.installed
+    !setup || !provider.enabled || !setup.view.managesRuntime || setup.view.installed
       ? null
       : installation === null
         ? gt`Checking for ${{ provider: name }}…`
