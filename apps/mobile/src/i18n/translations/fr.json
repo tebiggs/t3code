@@ -13847,5 +13847,30 @@
   "bab06643e05ab9d1": "Notifications des agents",
   "7da4aacec47a3f1e": "Notifications publiées par les agents de ce téléphone.",
   "512e5ee7d8895a4b": "Demandes des agents",
-  "97cbda46853df438": "Liens, partages et autorisations que les agents demandent quand T3 Code n’est pas à l’écran."
+  "97cbda46853df438": "Liens, partages et autorisations que les agents demandent quand T3 Code n’est pas à l’écran.",
+  "6fe439f0cb798520": ["Téléchargement de ", ["downloaded"], " Mo"],
+  "1e9bcfe7c93e0a90": ["Téléchargement de ", ["downloaded"], " Mo sur ", ["total"], " Mo"],
+  "c779a650ff56af59": ["Extraction de ", ["provider"], "…"],
+  "a94a50f9cd257e1e": "Vérification du téléchargement…",
+  "30500791cb592019": ["Recherche de ", ["provider"], "…"],
+  "336d3ef79afa027c": ["Non installé · téléchargement de ", ["size"], " Mo"],
+  "4ec02b849b139a1d": ["Réinstaller ", ["provider"]],
+  "60e3ffec40c4e36a": "Réessayer l’installation",
+  "688280f8a1e75025": "Désactiver",
+  "d7e47f109b65f645": "Supprimer l’environnement d’exécution téléchargé",
+  "d2715fd8fb927d1b": "Supprimer l’environnement d’exécution téléchargé ?",
+  "6f8cb4f10da381db": [
+    "Supprimer l’environnement d’exécution ",
+    ["provider"],
+    " téléchargé de ",
+    ["environment"],
+    " ? La connexion Google et l’historique des fils sont conservés."
+  ],
+  "e0ba31a8b02bd1a8": "Activer",
+  "df56c63ff5b235be": ["Activer ", ["provider"]],
+  "d8f78e87d83ce2d9": ["Installer ", ["provider"]],
+  "a4771c4f8994cfe1": ["Téléchargement de ", ["provider"]],
+  "f39ca7b2a0f96a60": ["Annuler l’installation de ", ["provider"]],
+  "d0fc32ed0bc10add": "Installer l’environnement d’exécution géré",
+  "85c39a6b8c168241": "Annuler l’installation"
 }

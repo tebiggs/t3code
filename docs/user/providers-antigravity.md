@@ -4,10 +4,11 @@ T3 Code runs Google's official Antigravity ACP agent on your selected environmen
 
 ## Set up Antigravity
 
-1. Open **Settings → Providers** (web or desktop), choose your environment, and enable **Antigravity**.
+1. Open **Settings → Providers**, choose your environment, and enable **Antigravity**. On mobile, tap **Turn on** on its row.
 2. Install the managed runtime (requires 1.25+ GiB free disk space; supports macOS Apple Silicon/Intel, Linux x64/ARM64 glibc/musl, and Windows x64/ARM64).
-3. Click **Sign in** and complete browser sign-in. Wait for T3 Code to confirm access and load models. (Once installed, you can also sign in from mobile.)
+3. Click **Sign in** and complete browser sign-in. Wait for T3 Code to confirm access and load models.
 
+- **Mobile**: The Antigravity row in **Settings → Providers** turns it on, installs it and signs in. Its **···** menu updates, turns off or removes the downloaded runtime. Set the binary path and sign-in method in web or desktop.
 - **Remote sign-in**: Paste the temporary code (or full URL) from Google's completion page into T3 Code's code field.
 - **Manual binary**: Install [Antigravity CLI](https://antigravity.google/docs/getting-started) and set **Binary path** to `agy`. Leave blank to use the managed runtime (or `PATH`).
 - **Updates**: An outdated managed runtime updates with your other providers from the sidebar **Update** button (see [Updating](updating.md)), or from **Update Antigravity** in provider settings. T3 Code requires Antigravity **1.5.1+** (1.5.22+ recommended); running threads finish on their original runtime.

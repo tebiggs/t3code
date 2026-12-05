@@ -14813,5 +14813,30 @@
   "bab06643e05ab9d1": "Agent notifications",
   "7da4aacec47a3f1e": "Notifications that agents on this phone post.",
   "512e5ee7d8895a4b": "Requests from agents",
-  "97cbda46853df438": "Links, shares and permissions that agents ask for while T3 Code isn't on screen."
+  "97cbda46853df438": "Links, shares and permissions that agents ask for while T3 Code isn't on screen.",
+  "6fe439f0cb798520": ["Pobieranie ", ["downloaded"], " MB"],
+  "1e9bcfe7c93e0a90": ["Pobieranie ", ["downloaded"], " MB z ", ["total"], " MB"],
+  "c779a650ff56af59": ["Rozpakowywanie ", ["provider"], "…"],
+  "a94a50f9cd257e1e": "Sprawdzanie pobranego pliku…",
+  "30500791cb592019": ["Wyszukiwanie ", ["provider"], "…"],
+  "336d3ef79afa027c": ["Nie zainstalowano · ", ["size"], " MB do pobrania"],
+  "4ec02b849b139a1d": ["Zainstaluj ponownie ", ["provider"]],
+  "60e3ffec40c4e36a": "Ponów instalację",
+  "688280f8a1e75025": "Wyłącz",
+  "d7e47f109b65f645": "Usuń pobrane środowisko uruchomieniowe",
+  "d2715fd8fb927d1b": "Usunąć pobrane środowisko uruchomieniowe?",
+  "6f8cb4f10da381db": [
+    "Usunąć pobrane środowisko uruchomieniowe ",
+    ["provider"],
+    " z ",
+    ["environment"],
+    "? Logowanie Google i historia wątków zostaną zachowane."
+  ],
+  "e0ba31a8b02bd1a8": "Włącz",
+  "df56c63ff5b235be": ["Włącz ", ["provider"]],
+  "d8f78e87d83ce2d9": ["Zainstaluj ", ["provider"]],
+  "a4771c4f8994cfe1": ["Pobieranie ", ["provider"]],
+  "f39ca7b2a0f96a60": ["Anuluj instalację ", ["provider"]],
+  "d0fc32ed0bc10add": "Zainstaluj zarządzane środowisko uruchomieniowe",
+  "85c39a6b8c168241": "Anuluj instalację"
 }
