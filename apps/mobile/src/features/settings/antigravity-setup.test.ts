@@ -86,8 +86,8 @@ describe("antigravitySetupView", () => {
     expect(view("1.5.0").installAction).toBe("reinstall");
   });
 
-  it("does not count a managed download as installed when a custom binary path is set", () => {
-    const state = installation({ installedVersion: "1.5.0" });
+  it("does not count or manage a downloaded runtime when a custom binary path is set", () => {
+    const state = installation({ installedVersion: "1.5.0", canRemove: true });
     expect(
       antigravitySetupView({ provider: provider(), instance: undefined, installation: state })
         .installed,
@@ -97,8 +97,8 @@ describe("antigravitySetupView", () => {
         provider: provider(),
         instance: { driver, config: { binaryPath: "/opt/agy" } },
         installation: state,
-      }).installed,
-    ).toBe(false);
+      }),
+    ).toEqual({ installActive: false, installed: false, installAction: null, canRemove: false });
   });
 
   it("offers nothing to install when the server cannot install this provider", () => {

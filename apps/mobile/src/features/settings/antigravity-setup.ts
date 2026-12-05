@@ -37,8 +37,9 @@ export function antigravitySetupView(input: {
   const usesCustomBinary = configuredBinaryPath(input.instance?.config) !== "";
   const installed =
     provider.installed || (!usesCustomBinary && installation?.installedVersion != null);
+  // The server refuses to install or remove the managed runtime for a custom executable.
   const installAction: AntigravityInstallAction | null =
-    installActive || !provider.setup?.canInstall || !installation
+    installActive || usesCustomBinary || !provider.setup?.canInstall || !installation
       ? null
       : installation.installedVersion
         ? installation.version && installation.version !== installation.installedVersion
@@ -53,7 +54,7 @@ export function antigravitySetupView(input: {
     installActive,
     installed,
     installAction,
-    canRemove: Boolean(installation?.canRemove) && !installActive,
+    canRemove: Boolean(installation?.canRemove) && !installActive && !usesCustomBinary,
   };
 }
 

@@ -348,52 +348,60 @@ function ProviderAccount({
     provider.driver === "antigravity" &&
     (provider.auth.type === "gemini-api-key" || provider.auth.type === "agent-platform");
   const downloadFraction =
-    provider.enabled &&
     installation?.phase === "downloading" &&
     installation.totalBytes !== null &&
     installation.totalBytes > 0
       ? installation.downloadedBytes / installation.totalBytes
       : null;
   const megabytes = (bytes: number) => (bytes / 1_000_000).toFixed(1);
-  const installStatus =
-    !setup || !provider.enabled
+  // An install can run while the provider is off, e.g. one another client started.
+  const installProgress =
+    installation?.phase === "downloading"
+      ? installation.totalBytes === null
+        ? gt`Downloading ${{ downloaded: megabytes(installation.downloadedBytes) }} MB`
+        : gt`Downloading ${{ downloaded: megabytes(installation.downloadedBytes) }} MB of ${{ total: megabytes(installation.totalBytes) }} MB`
+      : installation?.phase === "extracting"
+        ? gt`Extracting ${{ provider: name }}…`
+        : installation?.phase === "verifying"
+          ? gt`Checking the download…`
+          : null;
+  const installFailed =
+    (installation?.phase === "failed" || installation?.phase === "cancelled") &&
+    installation.message
+      ? installation.message
+      : null;
+  const missingRuntime =
+    !setup || !provider.enabled || setup.view.installed
       ? null
-      : installation?.phase === "downloading"
-        ? installation.totalBytes === null
-          ? gt`Downloading ${{ downloaded: megabytes(installation.downloadedBytes) }} MB`
-          : gt`Downloading ${{ downloaded: megabytes(installation.downloadedBytes) }} MB of ${{ total: megabytes(installation.totalBytes) }} MB`
-        : installation?.phase === "extracting"
-          ? gt`Extracting ${{ provider: name }}…`
-          : installation?.phase === "verifying"
-            ? gt`Checking the download…`
-            : setup.view.installed
-              ? null
-              : installation === null
-                ? gt`Checking for ${{ provider: name }}…`
-                : (installation.phase === "failed" || installation.phase === "cancelled") &&
-                    installation.message
-                  ? installation.message
-                  : installation.totalBytes
-                    ? gt`Not installed · ${{ size: Math.ceil(installation.totalBytes / 1_000_000) }} MB download`
-                    : gt`Not installed`;
-  const status =
-    active || state?.phase === "failed" || state?.phase === "cancelled"
-      ? state.message
-      : !provider.enabled
-        ? gt`Turned off`
-        : installStatus !== null
-          ? installStatus
-          : signedIn
-            ? gt`Signed in`
-            : isDiscovering
-              ? gt`Discovering sign-in methods…`
-              : needsExternalSetup
-                ? gt`No in-app sign-in advertised. Follow the provider's docs to finish setup.`
-                : !provider.installed
-                  ? gt`Not installed`
-                  : usesCredentials
-                    ? gt`Connect to load models`
-                    : gt`Not signed in`;
+      : installation === null
+        ? gt`Checking for ${{ provider: name }}…`
+        : (installFailed ??
+          (installation.totalBytes
+            ? gt`Not installed · ${{ size: Math.ceil(installation.totalBytes / 1_000_000) }} MB download`
+            : gt`Not installed`));
+  // A failed update keeps the previous runtime, so the row stays usable and says why below it.
+  const updateFailed = setup?.view.installed && !installProgress ? installFailed : null;
+  const status = active
+    ? state.message
+    : installProgress !== null
+      ? installProgress
+      : state?.phase === "failed" || state?.phase === "cancelled"
+        ? state.message
+        : !provider.enabled
+          ? gt`Turned off`
+          : missingRuntime !== null
+            ? missingRuntime
+            : signedIn
+              ? gt`Signed in`
+              : isDiscovering
+                ? gt`Discovering sign-in methods…`
+                : needsExternalSetup
+                  ? gt`No in-app sign-in advertised. Follow the provider's docs to finish setup.`
+                  : !provider.installed
+                    ? gt`Not installed`
+                    : usesCredentials
+                      ? gt`Connect to load models`
+                      : gt`Not signed in`;
   // A provider with several sign-in methods picks one from a menu on the same control.
   const methodActions: MenuAction[] = methods.map((method) => ({
     id: `method:${method.id}`,
@@ -426,37 +434,47 @@ function ProviderAccount({
           : gt`Install`;
   // Update and reinstall live in the menu; a missing runtime gets the row's main button.
   const setupActions: MenuAction[] =
-    !setup || !provider.enabled || installActive
+    !setup || installActive
       ? []
-      : [
-          ...(installAction === "update" || installAction === "reinstall"
-            ? [
-                {
-                  id: "install",
-                  title: installLabel,
-                  attributes: { disabled: setupDisabled },
-                } satisfies MenuAction,
-              ]
-            : []),
-          ...(setup.toggleEnabled
-            ? [
-                {
-                  id: "turnOff",
-                  title: gt`Turn off`,
-                  attributes: { disabled: setupDisabled },
-                } satisfies MenuAction,
-              ]
-            : []),
-          ...(setup.view.canRemove
-            ? [
-                {
-                  id: "removeRuntime",
-                  title: gt`Remove downloaded runtime`,
-                  attributes: { destructive: true, disabled: setupDisabled },
-                } satisfies MenuAction,
-              ]
-            : []),
-        ];
+      : !provider.enabled
+        ? setup.view.canRemove
+          ? [
+              {
+                id: "removeRuntime",
+                title: gt`Remove downloaded runtime`,
+                attributes: { destructive: true, disabled: setupDisabled },
+              } satisfies MenuAction,
+            ]
+          : []
+        : [
+            ...(installAction === "update" || installAction === "reinstall"
+              ? [
+                  {
+                    id: "install",
+                    title: installLabel,
+                    attributes: { disabled: setupDisabled },
+                  } satisfies MenuAction,
+                ]
+              : []),
+            ...(setup.toggleEnabled
+              ? [
+                  {
+                    id: "turnOff",
+                    title: gt`Turn off`,
+                    attributes: { disabled: setupDisabled },
+                  } satisfies MenuAction,
+                ]
+              : []),
+            ...(setup.view.canRemove
+              ? [
+                  {
+                    id: "removeRuntime",
+                    title: gt`Remove downloaded runtime`,
+                    attributes: { destructive: true, disabled: setupDisabled },
+                  } satisfies MenuAction,
+                ]
+              : []),
+          ];
   function removeRuntime() {
     if (!setup) return;
     Dialog.alert(
@@ -567,16 +585,16 @@ function ProviderAccount({
     <View className="h-11 w-11 items-center justify-center">
       <AppActivityIndicator colorClassName="accent-icon" />
     </View>
-  ) : setup && !provider.enabled ? (
-    setup.toggleEnabled ? (
-      <ControlPill
-        variant="primary"
-        label={gt`Turn on`}
-        accessibilityLabel={gt`Turn on ${{ provider: name }}`}
-        disabled={setupDisabled}
-        onPress={() => void run(setup.toggleEnabled!)}
-      />
-    ) : null
+  ) : active && state?.flowId ? (
+    <ControlPill
+      variant="pill"
+      label={gt`Cancel`}
+      accessibilityLabel={gt`Cancel ${{ provider: name }} sign-in`}
+      disabled={disabled}
+      onPress={() => {
+        void run(() => cancel({ environmentId, input: { instanceId, flowId: state.flowId! } }));
+      }}
+    />
   ) : installActive ? (
     setup?.cancelInstall ? (
       <ControlPill
@@ -587,6 +605,18 @@ function ProviderAccount({
         onPress={() => void run(setup.cancelInstall!)}
       />
     ) : null
+  ) : setup && !provider.enabled ? (
+    withSetupMenu(
+      setup.toggleEnabled ? (
+        <ControlPill
+          variant="primary"
+          label={gt`Turn on`}
+          accessibilityLabel={gt`Turn on ${{ provider: name }}`}
+          disabled={setupDisabled}
+          onPress={() => void run(setup.toggleEnabled!)}
+        />
+      ) : null,
+    )
   ) : setup && !setup.view.installed ? (
     withSetupMenu(
       installAction === "install" || installAction === "retry" ? (
@@ -609,16 +639,6 @@ function ProviderAccount({
         void tryOpenExternalUrl(provider.setup!.documentationUrl!).then((opened) => {
           if (!opened) setError(gt`Could not open the provider docs.`);
         });
-      }}
-    />
-  ) : active && state?.flowId ? (
-    <ControlPill
-      variant="pill"
-      label={gt`Cancel`}
-      accessibilityLabel={gt`Cancel ${{ provider: name }} sign-in`}
-      disabled={disabled}
-      onPress={() => {
-        void run(() => cancel({ environmentId, input: { instanceId, flowId: state.flowId! } }));
       }}
     />
   ) : signedIn && !active && accountActions.length > 0 ? (
@@ -670,6 +690,7 @@ function ProviderAccount({
         {trailing}
       </View>
       {downloadFraction !== null ||
+      updateFailed ||
       interaction?.type === "deviceCode" ||
       interaction?.type === "terminal" ||
       interaction?.type === "credentials" ||
@@ -680,6 +701,11 @@ function ProviderAccount({
         <View className="gap-2 px-4 pb-3">
           {downloadFraction !== null ? (
             <Progress value={downloadFraction} label={gt`${{ provider: name }} download`} />
+          ) : null}
+          {updateFailed ? (
+            <Text textRole="footnote" className="text-foreground-muted">
+              {updateFailed}
+            </Text>
           ) : null}
           {interaction?.type === "deviceCode" ? (
             <Text selectable className="text-foreground">
