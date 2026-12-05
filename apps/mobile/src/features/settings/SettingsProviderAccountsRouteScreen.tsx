@@ -270,7 +270,9 @@ function ProviderAccount({
     state?.phase === "starting" || state?.phase === "waiting" || state?.phase === "verifying";
   const installation = setup?.installation ?? null;
   const installActive = setup?.view.installActive ?? false;
-  const enabled = setup ? setup.enabled : provider.enabled;
+  // A project can turn the provider on while it stays off device-wide; the server then runs it, so
+  // the row keeps its account controls and only the on/off toggle reads the device setting.
+  const deviceEnabled = setup?.enabled ?? provider.enabled;
   // Another client's sign-in shows as active with no flow this session can cancel.
   const ownSignIn = active && Boolean(state?.flowId);
   const signedIn =
@@ -380,7 +382,7 @@ function ProviderAccount({
       ? installation.message
       : null;
   const missingRuntime =
-    !setup || !enabled || setup.view.installed
+    !setup || !provider.enabled || setup.view.installed
       ? null
       : installation === null
         ? gt`Checking for ${{ provider: name }}…`
@@ -401,7 +403,7 @@ function ProviderAccount({
           ? missingRuntime
           : state?.phase === "failed" || state?.phase === "cancelled"
             ? state.message
-            : !enabled
+            : !provider.enabled
               ? gt`Turned off`
               : signedIn
                 ? gt`Signed in`
@@ -435,7 +437,7 @@ function ProviderAccount({
       ]
     : [];
   const setupDisabled = disabled || active || setup?.queryError != null;
-  const installAction = enabled ? (setup?.view.installAction ?? null) : null;
+  const installAction = provider.enabled ? (setup?.view.installAction ?? null) : null;
   const installLabel =
     installAction === "update"
       ? gt`Update ${{ provider: name }}`
@@ -450,7 +452,7 @@ function ProviderAccount({
   const setupActions: MenuAction[] =
     !setup || installActive
       ? []
-      : !enabled
+      : !provider.enabled
         ? setup.view.canRemove
           ? [
               {
@@ -475,8 +477,8 @@ function ProviderAccount({
             ...(setup.toggleEnabled
               ? [
                   {
-                    id: "turnOff",
-                    title: gt`Turn off`,
+                    id: "toggleEnabled",
+                    title: deviceEnabled ? gt`Turn off` : gt`Turn on`,
                     attributes: { disabled: setupDisabled },
                   } satisfies MenuAction,
                 ]
@@ -528,10 +530,10 @@ function ProviderAccount({
     );
   }
   function onMenuAction(id: string) {
-    if (id === "install" || id === "turnOff" || id === "removeRuntime") {
+    if (id === "install" || id === "toggleEnabled" || id === "removeRuntime") {
       if (!setup || setupDisabled) return;
       if (id === "install") void run(setup.install);
-      else if (id === "turnOff" && setup.toggleEnabled) void run(setup.toggleEnabled);
+      else if (id === "toggleEnabled" && setup.toggleEnabled) void run(setup.toggleEnabled);
       else if (id === "removeRuntime") removeRuntime();
     } else if (id === "signOut") signOut();
     // iOS keeps a disabled submenu's children selectable, so sign-in guards here too.
@@ -621,9 +623,9 @@ function ProviderAccount({
         onPress={() => void run(setup.cancelInstall!)}
       />
     ) : null
-  ) : setup && !enabled ? (
+  ) : setup && !provider.enabled ? (
     withSetupMenu(
-      setup.toggleEnabled ? (
+      setup.toggleEnabled && !deviceEnabled ? (
         <ControlPill
           variant="primary"
           label={gt`Turn on`}
