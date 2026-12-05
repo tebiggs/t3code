@@ -13642,5 +13642,28 @@
   "bab06643e05ab9d1": "Agentaviseringar",
   "7da4aacec47a3f1e": "Aviseringar som agenter på telefonen publicerar.",
   "512e5ee7d8895a4b": "Förfrågningar från agenter",
-  "97cbda46853df438": "Länkar, delningar och behörigheter som agenter ber om medan T3 Code inte visas på skärmen."
+  "97cbda46853df438": "Länkar, delningar och behörigheter som agenter ber om medan T3 Code inte visas på skärmen.",
+  "6fe439f0cb798520": ["Laddar ned ", ["downloaded"], " MB"],
+  "1e9bcfe7c93e0a90": ["Laddar ned ", ["downloaded"], " MB av ", ["total"], " MB"],
+  "c779a650ff56af59": ["Packar upp ", ["provider"], "…"],
+  "a94a50f9cd257e1e": "Kontrollerar nedladdningen…",
+  "30500791cb592019": ["Söker efter ", ["provider"], "…"],
+  "336d3ef79afa027c": ["Inte installerad · ", ["size"], " MB att ladda ned"],
+  "4ec02b849b139a1d": ["Installera om ", ["provider"]],
+  "60e3ffec40c4e36a": "Försök installera igen",
+  "688280f8a1e75025": "Stäng av",
+  "d7e47f109b65f645": "Ta bort nedladdad körmiljö",
+  "d2715fd8fb927d1b": "Ta bort nedladdad körmiljö?",
+  "6f8cb4f10da381db": [
+    "Ta bort den nedladdade körmiljön för ",
+    ["provider"],
+    " från ",
+    ["environment"],
+    "? Google-inloggning och trådhistorik sparas."
+  ],
+  "e0ba31a8b02bd1a8": "Slå på",
+  "df56c63ff5b235be": ["Slå på ", ["provider"]],
+  "d8f78e87d83ce2d9": ["Installera ", ["provider"]],
+  "a4771c4f8994cfe1": ["Nedladdning av ", ["provider"]],
+  "f39ca7b2a0f96a60": ["Avbryt installationen av ", ["provider"]]
 }

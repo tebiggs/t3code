@@ -13802,5 +13802,28 @@
   "bab06643e05ab9d1": "Notificaciones de agentes",
   "7da4aacec47a3f1e": "Notificaciones que publican los agentes de este teléfono.",
   "512e5ee7d8895a4b": "Solicitudes de agentes",
-  "97cbda46853df438": "Enlaces, contenido compartido y permisos que piden los agentes mientras T3 Code no está en pantalla."
+  "97cbda46853df438": "Enlaces, contenido compartido y permisos que piden los agentes mientras T3 Code no está en pantalla.",
+  "6fe439f0cb798520": ["Descargando ", ["downloaded"], " MB"],
+  "1e9bcfe7c93e0a90": ["Descargando ", ["downloaded"], " MB de ", ["total"], " MB"],
+  "c779a650ff56af59": ["Extrayendo ", ["provider"], "…"],
+  "a94a50f9cd257e1e": "Comprobando la descarga…",
+  "30500791cb592019": ["Buscando ", ["provider"], "…"],
+  "336d3ef79afa027c": ["No instalado · descarga de ", ["size"], " MB"],
+  "4ec02b849b139a1d": ["Reinstalar ", ["provider"]],
+  "60e3ffec40c4e36a": "Reintentar la instalación",
+  "688280f8a1e75025": "Desactivar",
+  "d7e47f109b65f645": "Quitar el entorno de ejecución descargado",
+  "d2715fd8fb927d1b": "¿Quitar el entorno de ejecución descargado?",
+  "6f8cb4f10da381db": [
+    "¿Quitar el entorno de ejecución de ",
+    ["provider"],
+    " descargado de ",
+    ["environment"],
+    "? Se conservan el inicio de sesión de Google y el historial de hilos."
+  ],
+  "e0ba31a8b02bd1a8": "Activar",
+  "df56c63ff5b235be": ["Activar ", ["provider"]],
+  "d8f78e87d83ce2d9": ["Instalar ", ["provider"]],
+  "a4771c4f8994cfe1": ["Descarga de ", ["provider"]],
+  "f39ca7b2a0f96a60": ["Cancelar la instalación de ", ["provider"]]
 }

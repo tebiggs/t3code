@@ -13563,5 +13563,28 @@
   "bab06643e05ab9d1": "Agent notifications",
   "7da4aacec47a3f1e": "Notifications that agents on this phone post.",
   "512e5ee7d8895a4b": "Requests from agents",
-  "97cbda46853df438": "Links, shares and permissions that agents ask for while T3 Code isn't on screen."
+  "97cbda46853df438": "Links, shares and permissions that agents ask for while T3 Code isn't on screen.",
+  "6fe439f0cb798520": ["Downloading ", ["downloaded"], " MB"],
+  "1e9bcfe7c93e0a90": ["Downloading ", ["downloaded"], " MB of ", ["total"], " MB"],
+  "c779a650ff56af59": ["Extracting ", ["provider"], "…"],
+  "a94a50f9cd257e1e": "Checking the download…",
+  "30500791cb592019": ["Checking for ", ["provider"], "…"],
+  "336d3ef79afa027c": ["Not installed · ", ["size"], " MB download"],
+  "4ec02b849b139a1d": ["Reinstall ", ["provider"]],
+  "60e3ffec40c4e36a": "Retry installation",
+  "688280f8a1e75025": "Turn off",
+  "d7e47f109b65f645": "Remove downloaded runtime",
+  "d2715fd8fb927d1b": "Remove downloaded runtime?",
+  "6f8cb4f10da381db": [
+    "Remove the downloaded ",
+    ["provider"],
+    " runtime from ",
+    ["environment"],
+    "? Google sign-in and thread history are kept."
+  ],
+  "e0ba31a8b02bd1a8": "Turn on",
+  "df56c63ff5b235be": ["Turn on ", ["provider"]],
+  "d8f78e87d83ce2d9": ["Install ", ["provider"]],
+  "a4771c4f8994cfe1": [["provider"], " download"],
+  "f39ca7b2a0f96a60": ["Cancel ", ["provider"], " installation"]
 }

@@ -10,10 +10,11 @@ import {
   AuthProvidersManageScope,
   isManagedDriverAllowed,
   type ProviderAuthResponse,
+  type ProviderInstallState,
   type ServerProvider,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,6 +26,7 @@ import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { Menu } from "../../components/ui/Menu";
+import { Progress } from "../../components/ui/Progress";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { environmentPresentations } from "../../state/presentation";
 import { useEnvironmentQuery } from "../../state/query";
@@ -35,6 +37,11 @@ import { ListActionRow as SettingsActionRow } from "../../components/ui/ListActi
 import { useSettingsEnvironmentMenu } from "./components/SettingsEnvironmentFilterHeader";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
+import {
+  antigravitySetupView,
+  planProviderEnabledChange,
+  type AntigravitySetupView,
+} from "./antigravity-setup";
 import { AddClaudeAccount, ClaudeAccount } from "./ClaudeAccounts";
 import { CLAUDE_DRIVER } from "./claude-accounts";
 import { useSettingsEnvironmentFilter, type SettingsTarget } from "./settings-environment-filter";
@@ -102,14 +109,23 @@ function EnvironmentProviders({
   );
   return (
     <>
-      {accounts.map((provider, index) => (
-        <ProviderAccount
-          key={provider.instanceId}
-          environment={environment}
-          provider={provider}
-          divider={index > 0}
-        />
-      ))}
+      {accounts.map((provider, index) =>
+        provider.driver === "antigravity" ? (
+          <AntigravityProviderAccount
+            key={provider.instanceId}
+            environment={environment}
+            provider={provider}
+            divider={index > 0}
+          />
+        ) : (
+          <ProviderAccount
+            key={provider.instanceId}
+            environment={environment}
+            provider={provider}
+            divider={index > 0}
+          />
+        ),
+      )}
       {accounts.length === 0 ? (
         <Text className="p-4 text-foreground-muted">
           <T>Configure a provider with in-app sign-in in web or desktop Settings.</T>
@@ -139,7 +155,21 @@ function canManageProvider(provider: ServerProvider) {
   );
 }
 
-function ProviderAccount({
+type CommandRequest = () => Promise<AtomCommandResult<unknown, unknown>>;
+
+/** Turning on, installing and removing the runtime, as desktop's Antigravity setup section does. */
+interface ProviderSetupControls {
+  readonly view: AntigravitySetupView;
+  readonly installation: ProviderInstallState | null;
+  readonly queryError: string | null;
+  readonly install: CommandRequest;
+  readonly cancelInstall: CommandRequest | null;
+  readonly removeRuntime: CommandRequest;
+  /** Turns the instance on when it is off and off when it is on; null when a managed policy pins it. */
+  readonly toggleEnabled: CommandRequest | null;
+}
+
+function AntigravityProviderAccount({
   environment,
   provider,
   divider,
@@ -147,6 +177,63 @@ function ProviderAccount({
   readonly environment: SettingsTarget;
   readonly provider: ServerProvider;
   readonly divider: boolean;
+}) {
+  const environmentId = environment.environmentId;
+  const instanceId = provider.instanceId;
+  const target = { environmentId, input: { instanceId } };
+  const installQuery = useEnvironmentQuery(serverEnvironment.providerInstallState(target));
+  const options = { reportFailure: false, reportDefect: false };
+  const startInstall = useAtomCommand(serverEnvironment.startProviderInstall, options);
+  const cancelInstall = useAtomCommand(serverEnvironment.cancelProviderInstall, options);
+  const removeInstall = useAtomCommand(serverEnvironment.removeProviderInstallation, options);
+  const mutateInstance = useAtomCommand(serverEnvironment.mutateProviderInstance, options);
+  const { providerInstances } = environment.serverConfig.settings;
+  const installation = installQuery.data;
+  const operationId = installation?.operationId;
+  const toggle = planProviderEnabledChange({
+    provider,
+    providerInstances,
+    policy: environment.serverConfig.managedPolicy,
+    enabled: !provider.enabled,
+  });
+  const setup: ProviderSetupControls = {
+    view: antigravitySetupView({
+      provider,
+      instance: providerInstances[instanceId],
+      installation,
+    }),
+    installation,
+    queryError: installQuery.error,
+    install: () => startInstall(target),
+    cancelInstall: operationId
+      ? () => cancelInstall({ environmentId, input: { instanceId, operationId } })
+      : null,
+    removeRuntime: () => removeInstall(target),
+    toggleEnabled: toggle
+      ? () =>
+          mutateInstance({ environmentId, input: { patch: {}, providerInstanceMutation: toggle } })
+      : null,
+  };
+  return (
+    <ProviderAccount
+      environment={environment}
+      provider={provider}
+      divider={divider}
+      setup={setup}
+    />
+  );
+}
+
+function ProviderAccount({
+  environment,
+  provider,
+  divider,
+  setup,
+}: {
+  readonly environment: SettingsTarget;
+  readonly provider: ServerProvider;
+  readonly divider: boolean;
+  readonly setup?: ProviderSetupControls;
 }) {
   const gt = useGT();
   const environmentId = environment.environmentId;
@@ -175,6 +262,8 @@ function ProviderAccount({
   const values = draft.id === draftId ? draft.values : {};
   const active =
     state?.phase === "starting" || state?.phase === "waiting" || state?.phase === "verifying";
+  const installation = setup?.installation ?? null;
+  const installActive = setup?.view.installActive ?? false;
   const signedIn =
     provider.auth.status === "authenticated" ||
     (provider.auth.status === "unknown" && state?.phase === "succeeded");
@@ -248,7 +337,8 @@ function ProviderAccount({
     !needsExternalSetup &&
     provider.setup?.canAuthenticate !== false &&
     provider.enabled &&
-    provider.installed;
+    provider.installed &&
+    !installActive;
   const signInDisabled = disabled || state === null;
   const canSignOut =
     !active && signedIn && (provider.auth.canLogout ?? provider.setup?.canAuthenticate);
@@ -257,22 +347,53 @@ function ProviderAccount({
   const usesCredentials =
     provider.driver === "antigravity" &&
     (provider.auth.type === "gemini-api-key" || provider.auth.type === "agent-platform");
+  const downloadFraction =
+    provider.enabled &&
+    installation?.phase === "downloading" &&
+    installation.totalBytes !== null &&
+    installation.totalBytes > 0
+      ? installation.downloadedBytes / installation.totalBytes
+      : null;
+  const megabytes = (bytes: number) => (bytes / 1_000_000).toFixed(1);
+  const installStatus =
+    !setup || !provider.enabled
+      ? null
+      : installation?.phase === "downloading"
+        ? installation.totalBytes === null
+          ? gt`Downloading ${{ downloaded: megabytes(installation.downloadedBytes) }} MB`
+          : gt`Downloading ${{ downloaded: megabytes(installation.downloadedBytes) }} MB of ${{ total: megabytes(installation.totalBytes) }} MB`
+        : installation?.phase === "extracting"
+          ? gt`Extracting ${{ provider: name }}…`
+          : installation?.phase === "verifying"
+            ? gt`Checking the download…`
+            : setup.view.installed
+              ? null
+              : installation === null
+                ? gt`Checking for ${{ provider: name }}…`
+                : (installation.phase === "failed" || installation.phase === "cancelled") &&
+                    installation.message
+                  ? installation.message
+                  : installation.totalBytes
+                    ? gt`Not installed · ${{ size: Math.ceil(installation.totalBytes / 1_000_000) }} MB download`
+                    : gt`Not installed`;
   const status =
     active || state?.phase === "failed" || state?.phase === "cancelled"
       ? state.message
       : !provider.enabled
         ? gt`Turned off`
-        : signedIn
-          ? gt`Signed in`
-          : isDiscovering
-            ? gt`Discovering sign-in methods…`
-            : needsExternalSetup
-              ? gt`No in-app sign-in advertised. Follow the provider's docs to finish setup.`
-              : !provider.installed
-                ? gt`Not installed`
-                : usesCredentials
-                  ? gt`Connect to load models`
-                  : gt`Not signed in`;
+        : installStatus !== null
+          ? installStatus
+          : signedIn
+            ? gt`Signed in`
+            : isDiscovering
+              ? gt`Discovering sign-in methods…`
+              : needsExternalSetup
+                ? gt`No in-app sign-in advertised. Follow the provider's docs to finish setup.`
+                : !provider.installed
+                  ? gt`Not installed`
+                  : usesCredentials
+                    ? gt`Connect to load models`
+                    : gt`Not signed in`;
   // A provider with several sign-in methods picks one from a menu on the same control.
   const methodActions: MenuAction[] = methods.map((method) => ({
     id: `method:${method.id}`,
@@ -293,6 +414,66 @@ function ProviderAccount({
         },
       ]
     : [];
+  const setupDisabled = disabled || active || setup?.queryError != null;
+  const installAction = provider.enabled ? (setup?.view.installAction ?? null) : null;
+  const installLabel =
+    installAction === "update"
+      ? gt`Update ${{ provider: name }}`
+      : installAction === "reinstall"
+        ? gt`Reinstall ${{ provider: name }}`
+        : installAction === "retry"
+          ? gt`Retry installation`
+          : gt`Install`;
+  // Update and reinstall live in the menu; a missing runtime gets the row's main button.
+  const setupActions: MenuAction[] =
+    !setup || !provider.enabled || installActive
+      ? []
+      : [
+          ...(installAction === "update" || installAction === "reinstall"
+            ? [
+                {
+                  id: "install",
+                  title: installLabel,
+                  attributes: { disabled: setupDisabled },
+                } satisfies MenuAction,
+              ]
+            : []),
+          ...(setup.toggleEnabled
+            ? [
+                {
+                  id: "turnOff",
+                  title: gt`Turn off`,
+                  attributes: { disabled: setupDisabled },
+                } satisfies MenuAction,
+              ]
+            : []),
+          ...(setup.view.canRemove
+            ? [
+                {
+                  id: "removeRuntime",
+                  title: gt`Remove downloaded runtime`,
+                  attributes: { destructive: true, disabled: setupDisabled },
+                } satisfies MenuAction,
+              ]
+            : []),
+        ];
+  function removeRuntime() {
+    if (!setup) return;
+    Dialog.alert(
+      gt`Remove downloaded runtime?`,
+      gt`Remove the downloaded ${{ provider: name }} runtime from ${{ environment: environment.label }}? Google sign-in and thread history are kept.`,
+      [
+        { text: gt`Cancel`, style: "cancel" },
+        {
+          text: gt`Remove`,
+          style: "destructive",
+          onPress: () => {
+            void run(setup.removeRuntime);
+          },
+        },
+      ],
+    );
+  }
   function startSignIn(methodId?: string) {
     void run(() => start(methodId ? { environmentId, input: { instanceId, methodId } } : target));
   }
@@ -313,7 +494,12 @@ function ProviderAccount({
     );
   }
   function onMenuAction(id: string) {
-    if (id === "signOut") signOut();
+    if (id === "install" || id === "turnOff" || id === "removeRuntime") {
+      if (!setup || setupDisabled) return;
+      if (id === "install") void run(setup.install);
+      else if (id === "turnOff" && setup.toggleEnabled) void run(setup.toggleEnabled);
+      else if (id === "removeRuntime") removeRuntime();
+    } else if (id === "signOut") signOut();
     // iOS keeps a disabled submenu's children selectable, so sign-in guards here too.
     else if (signInDisabled) return;
     else if (id.startsWith("remove:")) {
@@ -344,6 +530,7 @@ function ProviderAccount({
           },
         ]
       : []),
+    ...setupActions,
     ...(canSignOut
       ? [
           {
@@ -355,10 +542,65 @@ function ProviderAccount({
         ]
       : []),
   ];
+  const optionsMenu = (actions: MenuAction[]) => (
+    <Menu
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={gt`${{ provider: name }} account options`}
+      title={name}
+      actions={actions}
+      onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
+    >
+      <ControlPill icon="ellipsis" accessibilityLabel={gt`${{ provider: name }} account options`} />
+    </Menu>
+  );
+  const withSetupMenu = (control: ReactNode) =>
+    setupActions.length > 0 ? (
+      <View className="flex-row items-center gap-2">
+        {optionsMenu(setupActions)}
+        {control}
+      </View>
+    ) : (
+      control
+    );
   const trailing = pending ? (
     <View className="h-11 w-11 items-center justify-center">
       <AppActivityIndicator colorClassName="accent-icon" />
     </View>
+  ) : setup && !provider.enabled ? (
+    setup.toggleEnabled ? (
+      <ControlPill
+        variant="primary"
+        label={gt`Turn on`}
+        accessibilityLabel={gt`Turn on ${{ provider: name }}`}
+        disabled={setupDisabled}
+        onPress={() => void run(setup.toggleEnabled!)}
+      />
+    ) : null
+  ) : installActive ? (
+    setup?.cancelInstall ? (
+      <ControlPill
+        variant="pill"
+        label={gt`Cancel`}
+        accessibilityLabel={gt`Cancel ${{ provider: name }} installation`}
+        disabled={disabled}
+        onPress={() => void run(setup.cancelInstall!)}
+      />
+    ) : null
+  ) : setup && !setup.view.installed ? (
+    withSetupMenu(
+      installAction === "install" || installAction === "retry" ? (
+        <ControlPill
+          variant="primary"
+          label={installLabel}
+          accessibilityLabel={
+            installAction === "retry" ? installLabel : gt`Install ${{ provider: name }}`
+          }
+          disabled={setupDisabled}
+          onPress={() => void run(setup.install)}
+        />
+      ) : null,
+    )
   ) : needsExternalSetup && provider.setup?.documentationUrl ? (
     <ControlPill
       variant="pill"
@@ -380,43 +622,40 @@ function ProviderAccount({
       }}
     />
   ) : signedIn && !active && accountActions.length > 0 ? (
-    <Menu
-      accessible
-      accessibilityRole="button"
-      accessibilityLabel={gt`${{ provider: name }} account options`}
-      title={name}
-      actions={accountActions}
-      onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
-    >
-      <ControlPill icon="ellipsis" accessibilityLabel={gt`${{ provider: name }} account options`} />
-    </Menu>
+    optionsMenu(accountActions)
   ) : canSignIn && !signedIn && methodActions.length > 1 && !signInDisabled ? (
-    <Menu
-      accessible
-      accessibilityRole="button"
-      accessibilityLabel={gt`Sign in to ${{ provider: name }}`}
-      title={gt`Sign in with`}
-      actions={[...methodActions, ...removeActions]}
-      onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
-    >
+    withSetupMenu(
+      <Menu
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={gt`Sign in to ${{ provider: name }}`}
+        title={gt`Sign in with`}
+        actions={[...methodActions, ...removeActions]}
+        onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
+      >
+        <ControlPill
+          variant="primary"
+          label={gt`Sign in`}
+          accessibilityLabel={gt`Sign in to ${{ provider: name }}`}
+        />
+      </Menu>,
+    )
+  ) : canSignIn && !signedIn ? (
+    withSetupMenu(
       <ControlPill
         variant="primary"
-        label={gt`Sign in`}
-        accessibilityLabel={gt`Sign in to ${{ provider: name }}`}
-      />
-    </Menu>
-  ) : canSignIn && !signedIn ? (
-    <ControlPill
-      variant="primary"
-      label={usesCredentials ? gt`Connect` : gt`Sign in`}
-      accessibilityLabel={
-        usesCredentials
-          ? gt`Connect to ${{ provider: name }}`
-          : gt`Sign in to ${{ provider: name }}`
-      }
-      disabled={signInDisabled}
-      onPress={() => startSignIn()}
-    />
+        label={usesCredentials ? gt`Connect` : gt`Sign in`}
+        accessibilityLabel={
+          usesCredentials
+            ? gt`Connect to ${{ provider: name }}`
+            : gt`Sign in to ${{ provider: name }}`
+        }
+        disabled={signInDisabled}
+        onPress={() => startSignIn()}
+      />,
+    )
+  ) : !active && !signedIn && setupActions.length > 0 ? (
+    optionsMenu(setupActions)
   ) : null;
   return (
     <View className={divider ? "border-t border-border-subtle" : undefined}>
@@ -430,13 +669,18 @@ function ProviderAccount({
         <ProviderAccountSummary key={email} name={name} status={status} email={email} />
         {trailing}
       </View>
-      {interaction?.type === "deviceCode" ||
+      {downloadFraction !== null ||
+      interaction?.type === "deviceCode" ||
       interaction?.type === "terminal" ||
       interaction?.type === "credentials" ||
       showCallback ||
       error ||
-      auth.error ? (
+      auth.error ||
+      setup?.queryError ? (
         <View className="gap-2 px-4 pb-3">
+          {downloadFraction !== null ? (
+            <Progress value={downloadFraction} label={gt`${{ provider: name }} download`} />
+          ) : null}
           {interaction?.type === "deviceCode" ? (
             <Text selectable className="text-foreground">
               <T>
@@ -502,9 +746,9 @@ function ProviderAccount({
               />
             </>
           ) : null}
-          {error || auth.error ? (
+          {error || auth.error || setup?.queryError ? (
             <Text accessibilityRole="alert" className="text-danger-foreground">
-              {error ?? auth.error}
+              {error ?? auth.error ?? setup?.queryError}
             </Text>
           ) : null}
         </View>
