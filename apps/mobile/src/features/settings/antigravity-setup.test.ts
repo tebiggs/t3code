@@ -6,7 +6,7 @@ import {
 } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { antigravitySetupView, planProviderEnabledChange } from "./antigravity-setup";
+import { antigravitySetupView, planProviderEnabledToggle } from "./antigravity-setup";
 
 const driver = ProviderDriverKind.make("antigravity");
 const instanceId = ProviderInstanceId.make("antigravity");
@@ -86,6 +86,21 @@ describe("antigravitySetupView", () => {
     expect(view("1.5.0").installAction).toBe("reinstall");
   });
 
+  it("offers the managed runtime when Antigravity runs from PATH", () => {
+    expect(
+      antigravitySetupView({
+        provider: provider({ installed: true }),
+        instance: undefined,
+        installation: installation(),
+      }),
+    ).toEqual({
+      installActive: false,
+      installed: true,
+      installAction: "installManaged",
+      canRemove: false,
+    });
+  });
+
   it("does not count or manage a downloaded runtime when a custom binary path is set", () => {
     const state = installation({ installedVersion: "1.5.0", canRemove: true });
     expect(
@@ -112,40 +127,68 @@ describe("antigravitySetupView", () => {
   });
 });
 
-describe("planProviderEnabledChange", () => {
-  it("turns the instance on or off and keeps its other settings", () => {
+describe("planProviderEnabledToggle", () => {
+  it("flips the device setting and keeps the instance's other settings", () => {
     expect(
-      planProviderEnabledChange({
+      planProviderEnabledToggle({
         provider: provider({ enabled: false }),
         providerInstances: {
           [instanceId]: { driver, enabled: false, config: { authMethod: "oauth-personal" } },
         },
         policy: undefined,
-        enabled: true,
       }),
     ).toEqual({
-      operation: "upsert",
-      instanceId,
-      instance: { driver, enabled: true, config: { authMethod: "oauth-personal" } },
+      enabled: false,
+      mutation: {
+        operation: "upsert",
+        instanceId,
+        instance: { driver, enabled: true, config: { authMethod: "oauth-personal" } },
+      },
     });
     expect(
-      planProviderEnabledChange({
+      planProviderEnabledToggle({
         provider: provider(),
-        providerInstances: {},
+        providerInstances: { [instanceId]: { driver, enabled: true } },
         policy: undefined,
-        enabled: false,
       }),
-    ).toEqual({ operation: "upsert", instanceId, instance: { driver, enabled: false } });
+    ).toEqual({
+      enabled: true,
+      mutation: { operation: "upsert", instanceId, instance: { driver, enabled: false } },
+    });
+    // Antigravity is off until a device turns it on.
+    expect(
+      planProviderEnabledToggle({ provider: provider(), providerInstances: {}, policy: undefined }),
+    ).toEqual({
+      enabled: false,
+      mutation: { operation: "upsert", instanceId, instance: { driver, enabled: true } },
+    });
+  });
+
+  it("reads the device setting, not a project override, and clears a saved config disable", () => {
+    expect(
+      planProviderEnabledToggle({
+        // A project that turns Antigravity on makes the snapshot read enabled.
+        provider: provider({ enabled: true }),
+        providerInstances: { [instanceId]: { driver, config: { enabled: false } } },
+        policy: undefined,
+      }),
+    ).toEqual({
+      enabled: false,
+      mutation: {
+        operation: "upsert",
+        instanceId,
+        instance: { driver, enabled: true, config: { enabled: true } },
+      },
+    });
   });
 
   it("leaves an instance a managed policy pins alone", () => {
     expect(
-      planProviderEnabledChange({
+      planProviderEnabledToggle({
         provider: provider(),
         providerInstances: {},
         policy: { organization: "Example Corp", lockedSettings: ["providerInstances.antigravity"] },
-        enabled: false,
       }),
-    ).toBeNull();
+    ).toEqual({ enabled: false, mutation: null });
   });
 });

@@ -13825,5 +13825,7 @@
   "df56c63ff5b235be": ["Activar ", ["provider"]],
   "d8f78e87d83ce2d9": ["Instalar ", ["provider"]],
   "a4771c4f8994cfe1": ["Descarga de ", ["provider"]],
-  "f39ca7b2a0f96a60": ["Cancelar la instalación de ", ["provider"]]
+  "f39ca7b2a0f96a60": ["Cancelar la instalación de ", ["provider"]],
+  "d0fc32ed0bc10add": "Instalar entorno de ejecución gestionado",
+  "85c39a6b8c168241": "Cancelar la instalación"
 }

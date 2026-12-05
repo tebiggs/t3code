@@ -1,5 +1,7 @@
 import {
   isManagedSettingPath,
+  providerInstanceConfigEnabledFlag,
+  resolveProviderInstanceEnabled,
   type ManagedPolicySummary,
   type ProviderInstallState,
   type ProviderInstanceConfig,
@@ -8,7 +10,12 @@ import {
   type ServerSettings,
 } from "@t3tools/contracts";
 
-export type AntigravityInstallAction = "install" | "retry" | "update" | "reinstall";
+export type AntigravityInstallAction =
+  | "install"
+  | "retry"
+  | "update"
+  | "reinstall"
+  | "installManaged";
 
 export interface AntigravitySetupView {
   readonly installActive: boolean;
@@ -46,7 +53,7 @@ export function antigravitySetupView(input: {
           ? "update"
           : "reinstall"
         : installed
-          ? null
+          ? "installManaged"
           : installation.phase === "failed" || installation.phase === "cancelled"
             ? "retry"
             : "install";
@@ -58,23 +65,34 @@ export function antigravitySetupView(input: {
   };
 }
 
-/** Null when a managed policy pins the instance, so the phone cannot turn it on or off. */
-export function planProviderEnabledChange(input: {
+/**
+ * The device-wide setting desktop's switch shows. The provider snapshot can read enabled because
+ * a project turned it on, which this toggle must not write back as the device setting.
+ */
+export function planProviderEnabledToggle(input: {
   readonly provider: ServerProvider;
   readonly providerInstances: ServerSettings["providerInstances"];
   readonly policy: ManagedPolicySummary | undefined;
-  readonly enabled: boolean;
-}): ProviderInstanceMutation | null {
+}): { readonly enabled: boolean; readonly mutation: ProviderInstanceMutation | null } {
   const { instanceId, driver } = input.provider;
-  if (input.policy && isManagedSettingPath(input.policy, `providerInstances.${instanceId}`)) {
-    return null;
-  }
   const current: ProviderInstanceConfig = Object.hasOwn(input.providerInstances, instanceId)
     ? input.providerInstances[instanceId]!
     : { driver };
+  const enabled = resolveProviderInstanceEnabled(current);
+  if (input.policy && isManagedSettingPath(input.policy, `providerInstances.${instanceId}`)) {
+    return { enabled, mutation: null };
+  }
+  // The server keeps an instance off while either flag says false, so turning on clears both.
+  const config =
+    !enabled && providerInstanceConfigEnabledFlag(current.config) === false
+      ? { config: { ...(current.config as Record<string, unknown>), enabled: true } }
+      : {};
   return {
-    operation: "upsert",
-    instanceId,
-    instance: { ...current, enabled: input.enabled },
+    enabled,
+    mutation: {
+      operation: "upsert",
+      instanceId,
+      instance: { ...current, ...config, enabled: !enabled },
+    },
   };
 }

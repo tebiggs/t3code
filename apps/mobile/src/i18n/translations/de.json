@@ -13854,5 +13854,7 @@
   "df56c63ff5b235be": [["provider"], " einschalten"],
   "d8f78e87d83ce2d9": [["provider"], " installieren"],
   "a4771c4f8994cfe1": [["provider"], "-Download"],
-  "f39ca7b2a0f96a60": [["provider"], "-Installation abbrechen"]
+  "f39ca7b2a0f96a60": [["provider"], "-Installation abbrechen"],
+  "d0fc32ed0bc10add": "Verwaltete Laufzeit installieren",
+  "85c39a6b8c168241": "Installation abbrechen"
 }

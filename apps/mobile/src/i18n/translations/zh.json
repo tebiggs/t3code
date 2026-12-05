@@ -12669,5 +12669,7 @@
   "df56c63ff5b235be": ["开启 ", ["provider"]],
   "d8f78e87d83ce2d9": ["安装 ", ["provider"]],
   "a4771c4f8994cfe1": [["provider"], " 下载"],
-  "f39ca7b2a0f96a60": ["取消安装 ", ["provider"]]
+  "f39ca7b2a0f96a60": ["取消安装 ", ["provider"]],
+  "d0fc32ed0bc10add": "安装托管运行时",
+  "85c39a6b8c168241": "取消安装"
 }

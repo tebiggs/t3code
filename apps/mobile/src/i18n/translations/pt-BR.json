@@ -13813,5 +13813,7 @@
   "df56c63ff5b235be": ["Ativar ", ["provider"]],
   "d8f78e87d83ce2d9": ["Instalar ", ["provider"]],
   "a4771c4f8994cfe1": ["Download do ", ["provider"]],
-  "f39ca7b2a0f96a60": ["Cancelar instalação do ", ["provider"]]
+  "f39ca7b2a0f96a60": ["Cancelar instalação do ", ["provider"]],
+  "d0fc32ed0bc10add": "Instalar runtime gerenciado",
+  "85c39a6b8c168241": "Cancelar instalação"
 }

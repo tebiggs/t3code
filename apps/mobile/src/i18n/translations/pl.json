@@ -14836,5 +14836,7 @@
   "df56c63ff5b235be": ["Włącz ", ["provider"]],
   "d8f78e87d83ce2d9": ["Zainstaluj ", ["provider"]],
   "a4771c4f8994cfe1": ["Pobieranie ", ["provider"]],
-  "f39ca7b2a0f96a60": ["Anuluj instalację ", ["provider"]]
+  "f39ca7b2a0f96a60": ["Anuluj instalację ", ["provider"]],
+  "d0fc32ed0bc10add": "Zainstaluj zarządzane środowisko uruchomieniowe",
+  "85c39a6b8c168241": "Anuluj instalację"
 }

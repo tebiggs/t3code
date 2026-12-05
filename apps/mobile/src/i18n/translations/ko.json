@@ -12986,5 +12986,7 @@
   "df56c63ff5b235be": [["provider"], " 켜기"],
   "d8f78e87d83ce2d9": [["provider"], " 설치"],
   "a4771c4f8994cfe1": [["provider"], " 다운로드"],
-  "f39ca7b2a0f96a60": [["provider"], " 설치 취소"]
+  "f39ca7b2a0f96a60": [["provider"], " 설치 취소"],
+  "d0fc32ed0bc10add": "관리형 런타임 설치",
+  "85c39a6b8c168241": "설치 취소"
 }

@@ -39,7 +39,7 @@ import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
 import {
   antigravitySetupView,
-  planProviderEnabledChange,
+  planProviderEnabledToggle,
   type AntigravitySetupView,
 } from "./antigravity-setup";
 import { AddClaudeAccount, ClaudeAccount } from "./ClaudeAccounts";
@@ -159,6 +159,8 @@ type CommandRequest = () => Promise<AtomCommandResult<unknown, unknown>>;
 
 /** Turning on, installing and removing the runtime, as desktop's Antigravity setup section does. */
 interface ProviderSetupControls {
+  /** The device-wide setting, which a project override can differ from. */
+  readonly enabled: boolean;
   readonly view: AntigravitySetupView;
   readonly installation: ProviderInstallState | null;
   readonly queryError: string | null;
@@ -190,13 +192,14 @@ function AntigravityProviderAccount({
   const { providerInstances } = environment.serverConfig.settings;
   const installation = installQuery.data;
   const operationId = installation?.operationId;
-  const toggle = planProviderEnabledChange({
+  const toggle = planProviderEnabledToggle({
     provider,
     providerInstances,
     policy: environment.serverConfig.managedPolicy,
-    enabled: !provider.enabled,
   });
+  const { mutation } = toggle;
   const setup: ProviderSetupControls = {
+    enabled: toggle.enabled,
     view: antigravitySetupView({
       provider,
       instance: providerInstances[instanceId],
@@ -209,9 +212,12 @@ function AntigravityProviderAccount({
       ? () => cancelInstall({ environmentId, input: { instanceId, operationId } })
       : null,
     removeRuntime: () => removeInstall(target),
-    toggleEnabled: toggle
+    toggleEnabled: mutation
       ? () =>
-          mutateInstance({ environmentId, input: { patch: {}, providerInstanceMutation: toggle } })
+          mutateInstance({
+            environmentId,
+            input: { patch: {}, providerInstanceMutation: mutation },
+          })
       : null,
   };
   return (
@@ -264,6 +270,9 @@ function ProviderAccount({
     state?.phase === "starting" || state?.phase === "waiting" || state?.phase === "verifying";
   const installation = setup?.installation ?? null;
   const installActive = setup?.view.installActive ?? false;
+  const enabled = setup ? setup.enabled : provider.enabled;
+  // Another client's sign-in shows as active with no flow this session can cancel.
+  const ownSignIn = active && Boolean(state?.flowId);
   const signedIn =
     provider.auth.status === "authenticated" ||
     (provider.auth.status === "unknown" && state?.phase === "succeeded");
@@ -371,7 +380,7 @@ function ProviderAccount({
       ? installation.message
       : null;
   const missingRuntime =
-    !setup || !provider.enabled || setup.view.installed
+    !setup || !enabled || setup.view.installed
       ? null
       : installation === null
         ? gt`Checking for ${{ provider: name }}…`
@@ -381,27 +390,30 @@ function ProviderAccount({
             : gt`Not installed`));
   // A failed update keeps the previous runtime, so the row stays usable and says why below it.
   const updateFailed = setup?.view.installed && !installProgress ? installFailed : null;
-  const status = active
+  // A missing runtime outranks an old sign-in result: nothing can sign in until it installs.
+  const status = ownSignIn
     ? state.message
     : installProgress !== null
       ? installProgress
-      : state?.phase === "failed" || state?.phase === "cancelled"
+      : active
         ? state.message
-        : !provider.enabled
-          ? gt`Turned off`
-          : missingRuntime !== null
-            ? missingRuntime
-            : signedIn
-              ? gt`Signed in`
-              : isDiscovering
-                ? gt`Discovering sign-in methods…`
-                : needsExternalSetup
-                  ? gt`No in-app sign-in advertised. Follow the provider's docs to finish setup.`
-                  : !provider.installed
-                    ? gt`Not installed`
-                    : usesCredentials
-                      ? gt`Connect to load models`
-                      : gt`Not signed in`;
+        : missingRuntime !== null
+          ? missingRuntime
+          : state?.phase === "failed" || state?.phase === "cancelled"
+            ? state.message
+            : !enabled
+              ? gt`Turned off`
+              : signedIn
+                ? gt`Signed in`
+                : isDiscovering
+                  ? gt`Discovering sign-in methods…`
+                  : needsExternalSetup
+                    ? gt`No in-app sign-in advertised. Follow the provider's docs to finish setup.`
+                    : !provider.installed
+                      ? gt`Not installed`
+                      : usesCredentials
+                        ? gt`Connect to load models`
+                        : gt`Not signed in`;
   // A provider with several sign-in methods picks one from a menu on the same control.
   const methodActions: MenuAction[] = methods.map((method) => ({
     id: `method:${method.id}`,
@@ -423,7 +435,7 @@ function ProviderAccount({
       ]
     : [];
   const setupDisabled = disabled || active || setup?.queryError != null;
-  const installAction = provider.enabled ? (setup?.view.installAction ?? null) : null;
+  const installAction = enabled ? (setup?.view.installAction ?? null) : null;
   const installLabel =
     installAction === "update"
       ? gt`Update ${{ provider: name }}`
@@ -431,12 +443,14 @@ function ProviderAccount({
         ? gt`Reinstall ${{ provider: name }}`
         : installAction === "retry"
           ? gt`Retry installation`
-          : gt`Install`;
+          : installAction === "installManaged"
+            ? gt`Install managed runtime`
+            : gt`Install`;
   // Update and reinstall live in the menu; a missing runtime gets the row's main button.
   const setupActions: MenuAction[] =
     !setup || installActive
       ? []
-      : !provider.enabled
+      : !enabled
         ? setup.view.canRemove
           ? [
               {
@@ -447,7 +461,9 @@ function ProviderAccount({
             ]
           : []
         : [
-            ...(installAction === "update" || installAction === "reinstall"
+            ...(installAction === "update" ||
+            installAction === "reinstall" ||
+            installAction === "installManaged"
               ? [
                   {
                     id: "install",
@@ -585,7 +601,7 @@ function ProviderAccount({
     <View className="h-11 w-11 items-center justify-center">
       <AppActivityIndicator colorClassName="accent-icon" />
     </View>
-  ) : active && state?.flowId ? (
+  ) : ownSignIn && state?.flowId ? (
     <ControlPill
       variant="pill"
       label={gt`Cancel`}
@@ -605,7 +621,7 @@ function ProviderAccount({
         onPress={() => void run(setup.cancelInstall!)}
       />
     ) : null
-  ) : setup && !provider.enabled ? (
+  ) : setup && !enabled ? (
     withSetupMenu(
       setup.toggleEnabled ? (
         <ControlPill
@@ -691,6 +707,7 @@ function ProviderAccount({
       </View>
       {downloadFraction !== null ||
       updateFailed ||
+      (ownSignIn && installActive) ||
       interaction?.type === "deviceCode" ||
       interaction?.type === "terminal" ||
       interaction?.type === "credentials" ||
@@ -701,6 +718,14 @@ function ProviderAccount({
         <View className="gap-2 px-4 pb-3">
           {downloadFraction !== null ? (
             <Progress value={downloadFraction} label={gt`${{ provider: name }} download`} />
+          ) : null}
+          {ownSignIn && installActive && setup?.cancelInstall ? (
+            <SettingsActionRow
+              icon="xmark"
+              label={gt`Cancel installation`}
+              disabled={disabled}
+              onPress={() => void run(setup.cancelInstall!)}
+            />
           ) : null}
           {updateFailed ? (
             <Text textRole="footnote" className="text-foreground-muted">

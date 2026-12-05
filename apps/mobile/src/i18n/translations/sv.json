@@ -13665,5 +13665,7 @@
   "df56c63ff5b235be": ["Slå på ", ["provider"]],
   "d8f78e87d83ce2d9": ["Installera ", ["provider"]],
   "a4771c4f8994cfe1": ["Nedladdning av ", ["provider"]],
-  "f39ca7b2a0f96a60": ["Avbryt installationen av ", ["provider"]]
+  "f39ca7b2a0f96a60": ["Avbryt installationen av ", ["provider"]],
+  "d0fc32ed0bc10add": "Installera hanterad körmiljö",
+  "85c39a6b8c168241": "Avbryt installationen"
 }

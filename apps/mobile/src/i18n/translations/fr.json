@@ -13870,5 +13870,7 @@
   "df56c63ff5b235be": ["Activer ", ["provider"]],
   "d8f78e87d83ce2d9": ["Installer ", ["provider"]],
   "a4771c4f8994cfe1": ["Téléchargement de ", ["provider"]],
-  "f39ca7b2a0f96a60": ["Annuler l’installation de ", ["provider"]]
+  "f39ca7b2a0f96a60": ["Annuler l’installation de ", ["provider"]],
+  "d0fc32ed0bc10add": "Installer l’environnement d’exécution géré",
+  "85c39a6b8c168241": "Annuler l’installation"
 }
