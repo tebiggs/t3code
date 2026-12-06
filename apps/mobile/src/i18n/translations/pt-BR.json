@@ -13984,5 +13984,30 @@
   "3f48a92617b7e6ce": "Fixados",
   "f505b62311ba6476": "Outros ambientes",
   "3b4b7b3a42fdd919": ["Desafixar ", ["title"]],
-  "d026e4c5624bd14c": ["Fixar ", ["title"]]
+  "d026e4c5624bd14c": ["Fixar ", ["title"]],
+  "6fe439f0cb798520": ["Baixando ", ["downloaded"], " MB"],
+  "1e9bcfe7c93e0a90": ["Baixando ", ["downloaded"], " MB de ", ["total"], " MB"],
+  "c779a650ff56af59": ["Extraindo ", ["provider"], "…"],
+  "a94a50f9cd257e1e": "Verificando o download…",
+  "30500791cb592019": ["Procurando ", ["provider"], "…"],
+  "336d3ef79afa027c": ["Não instalado · download de ", ["size"], " MB"],
+  "4ec02b849b139a1d": ["Reinstalar ", ["provider"]],
+  "60e3ffec40c4e36a": "Tentar instalar novamente",
+  "688280f8a1e75025": "Desativar",
+  "d7e47f109b65f645": "Remover runtime baixado",
+  "d2715fd8fb927d1b": "Remover runtime baixado?",
+  "6f8cb4f10da381db": [
+    "Remover o runtime do ",
+    ["provider"],
+    " baixado de ",
+    ["environment"],
+    "? O login do Google e o histórico de threads são mantidos."
+  ],
+  "e0ba31a8b02bd1a8": "Ativar",
+  "df56c63ff5b235be": ["Ativar ", ["provider"]],
+  "d8f78e87d83ce2d9": ["Instalar ", ["provider"]],
+  "a4771c4f8994cfe1": ["Download do ", ["provider"]],
+  "f39ca7b2a0f96a60": ["Cancelar instalação do ", ["provider"]],
+  "d0fc32ed0bc10add": "Instalar runtime gerenciado",
+  "85c39a6b8c168241": "Cancelar instalação"
 }
