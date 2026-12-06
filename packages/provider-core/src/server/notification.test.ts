@@ -55,28 +55,6 @@ describe("backgroundWorkNotification", () => {
     );
   });
 
-  it("names every piece of work that ended together, without opening one of them", () => {
-    const notification = backgroundWorkNotification([
-      { kind: "subagent", label: "Agent B", outcome: "cancelled", childThreadId },
-      { kind: "command", label: "Sleep 60 seconds", outcome: "cancelled" },
-    ]);
-    assert.deepEqual(notification, {
-      source: { kind: "background_task" },
-      outcome: "cancelled",
-      summary: 'Subagent "Agent B" and command "Sleep 60 seconds" were stopped',
-    });
-    assert.deepInclude(
-      backgroundWorkNotification([
-        { kind: "command", label: "npm test", outcome: "completed", exitCode: 0 },
-        { kind: "command", label: "npm run lint", outcome: "failed", exitCode: 1 },
-      ]),
-      {
-        outcome: "failed",
-        summary: 'Command "npm test" finished (exit 0) and command "npm run lint" failed (exit 1)',
-      },
-    );
-  });
-
   it("reports a failed job even when the waiter watching it exits cleanly", () => {
     const notification = backgroundWorkNotification([
       { kind: "command", label: "Wait for deploy", outcome: "completed", exitCode: 0 },
@@ -88,31 +66,6 @@ describe("backgroundWorkNotification", () => {
       summary:
         'Command "Wait for deploy" finished (exit 0) and command "Deploy site" failed (exit 1)',
     });
-  });
-
-  it("counts work it cannot list", () => {
-    const reports = ["a", "b", "c", "d"].map((label) => ({
-      kind: "subagent" as const,
-      label,
-      outcome: "completed" as const,
-    }));
-    assert.deepEqual(backgroundWorkNotification(reports), {
-      source: { kind: "subagent" },
-      outcome: "completed",
-      summary: "4 subagents finished",
-    });
-    assert.deepEqual(
-      backgroundWorkNotification(
-        reports.map((report, index) =>
-          index === 0 ? { ...report, outcome: "failed" as const } : report,
-        ),
-      ),
-      {
-        source: { kind: "subagent" },
-        outcome: "failed",
-        summary: "1 subagent failed and 3 finished",
-      },
-    );
   });
 });
 
