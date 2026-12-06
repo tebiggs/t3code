@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
+import { createEnvironmentShellSummaryAtom } from "@t3tools/client-runtime/state/shell";
 import { Atom } from "effect/reactivity";
 
-import { environmentShell, environmentShellSummaryAtom } from "./shell";
+import { environmentShell } from "./shell";
 import { isEnvironmentShellPending, projectWorkspaceState } from "./workspaceModel";
 import { environmentCatalog } from "../connection/catalog";
 import { powerManagedEnvironmentIdsAtom } from "./environment-power-settings";
@@ -13,6 +14,12 @@ export const workspaceConnections = createWorkspaceConnectionAtoms({
   networkStatusValueAtom: environmentCatalog.networkStatusValueAtom,
   presentationAtom: environmentPresentations.presentationAtom,
   quietEnvironmentIdsAtom: powerManagedEnvironmentIdsAtom,
+});
+
+const environmentShellSummaryAtom = createEnvironmentShellSummaryAtom({
+  catalogValueAtom: environmentCatalog.catalogValueAtom,
+  shellStateValueAtom: environmentShell.stateValueAtom,
+  leftOutEnvironmentIdsAtom: workspaceConnections.leftOutEnvironmentIdsAtom,
 });
 
 // A disconnected environment's retries also leave its shell synchronizing.
