@@ -20,6 +20,7 @@ export const HOLD_WEBHOOKS_WHILE_OFFLINE_SECRET = "cloud-hold-webhooks-while-off
 export const CLOUD_LINK_REVOKED = "cloud-link-revoked";
 export const CLOUD_SHARING_MODE = "cloud-sharing-mode";
 export const CLOUD_SHARING_MODE_CHANGE_PENDING = "cloud-sharing-mode-change-pending";
+export const CLOUD_HOST_REQUEST_SECRET = "cloud-host-request";
 
 export const encodeEndpointRuntimeConfigJson = Schema.encodeEffect(
   Schema.fromJsonString(RelayManagedEndpointRuntimeConfig),
