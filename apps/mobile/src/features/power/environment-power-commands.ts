@@ -1,5 +1,9 @@
 import { EnvironmentRegistry, EnvironmentSupervisor } from "@t3tools/client-runtime/connection";
-import { getInitialServerConfig, request, subscribeDynamic } from "@t3tools/client-runtime/rpc";
+import {
+  getInitialServerConfig,
+  request,
+  subscribeDynamicWithSession,
+} from "@t3tools/client-runtime/rpc";
 import {
   createAtomCommandScheduler,
   createRuntimeCommand,
@@ -126,10 +130,11 @@ const runInTerminal = Effect.fn("EnvironmentPower.runInTerminal")(function* (
   let output = "";
   let writes = 0;
   let replied = false;
-  const exit = subscribeDynamic(WS_METHODS.terminalAttach, () =>
+  const exit = subscribeDynamicWithSession(WS_METHODS.terminalAttach, () =>
     // A resubscribe after a dropped connection must not open a second shell.
     Effect.sync(() => (replied ? { ...attachInput, resume: true } : attachInput)),
   ).pipe(
+    Stream.map(([, event]) => event),
     Stream.onFirst(() =>
       Effect.sync(() => {
         replied = true;
