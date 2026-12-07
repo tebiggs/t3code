@@ -6813,7 +6813,12 @@ const vcsRefreshStatusRpcs = WsRpcGroup.omit(
 
 it.effect("vcs.refreshStatus omits the full status payload when omitResult is true", () =>
   Effect.gen(function* () {
-    const scopes = [AuthOrchestrationReadScope, AuthSourceControlWriteScope];
+    // Fork: sessions without operate scope only refresh local status (#19).
+    const scopes = [
+      AuthOrchestrationReadScope,
+      AuthOrchestrationOperateScope,
+      AuthSourceControlWriteScope,
+    ];
     const calls: Array<{ readonly cwd: string; readonly localOnly?: boolean }> = [];
     const fullStatus = {
       isRepo: true,
