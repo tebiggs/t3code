@@ -182,7 +182,7 @@ const withService = <A, E>(
       }),
       ManagedPolicy.layerTest(),
       Layer.mock(ConnectReachability.ConnectReachability)({
-        latest: Effect.succeedNone,
+        latest: () => Effect.succeedNone,
       }),
       Layer.mock(EnvironmentAuth.EnvironmentAuth)({
         isSessionActive: () => Effect.succeed(true),
