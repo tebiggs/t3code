@@ -23009,5 +23009,7 @@
   "906ff163a619191c": "Use a pairing code instead",
   "fd57ce952a2aa416": "optional",
   "22061727f95c9104": "Gate script",
-  "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0."
+  "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0.",
+  "ac6e291d0364e865": ["Could not check releases (", ["status"], "). Try again."],
+  "fc230b458d2e6847": ["No ", ["channel"], " release was found."]
 }
