@@ -1,11 +1,7 @@
-// Builds an installable release APK in two Gradle runs so the build fits in 16 GB.
-// When Metro's JS bundle task overlaps the parallel native compile, the build peaks
-// above 16 GB and the bundler is OOM-killed; bundling first, alone, keeps it under.
-//
-// APP_VARIANT defaults to preview. ANDROID_ABIS defaults to arm64-v8a (phones).
-// GRADLE_MAX_WORKERS defaults to 4: on an 8-core, 16 GB machine, 4 and 6 workers
-// both took 8 minutes for assembleRelease and peaked at 13.9 and 14.1 GB, and the
-// default (8) took 10.5 minutes at 15.5 GB.
+// Builds a release APK in two Gradle runs so it fits in 16 GB: when Metro's bundle task
+// overlaps the native compile, the build peaks above 16 GB and the bundler is OOM-killed.
+// APP_VARIANT defaults to preview, ANDROID_ABIS to arm64-v8a and GRADLE_MAX_WORKERS to 4,
+// which peaked at 13.9 GB on an 8-core, 16 GB machine; the default of 8 reached 15.5 GB.
 import * as NodeChildProcess from "node:child_process";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
