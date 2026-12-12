@@ -109,9 +109,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
 
       # Upstream's own CI already passed on the nightly being merged. What can
-      # break here is fork code against upstream's newest APIs.
-      - name: Typecheck
-        run: vp run typecheck
+      # break here is fork code against upstream's newest APIs and lint rules.
+      # Type errors come from the lint pass, as in upstream's own check.
+      - name: Typecheck and lint
+        run: vp exec effect-tsgo vp check --no-fmt
 
       # Runs the test files the fork changes and the tests beside source files
       # it changes, through each package's own test script.
