@@ -11,6 +11,7 @@ import { environmentCatalog } from "../../connection/catalog";
 import { connectPairingUrl } from "../../connection/onboarding";
 import { m } from "../../i18n/messages";
 import type { PhoneServerSettings } from "../../persistence/mobile-preferences";
+import { serverEnvironment } from "../../state/server";
 import { appAtomRegistry } from "../../state/atom-registry";
 import {
   phoneServerSettingsAtom,
@@ -113,6 +114,7 @@ async function waitForServer(port: number, deadline: number): Promise<Environmen
   while (Date.now() < deadline) {
     const environmentId = await readPhoneServerEnvironmentId(port);
     if (environmentId !== null) return environmentId;
+    if (!deviceServer.active()) return null;
     await new Promise((resolve) => setTimeout(resolve, SERVER_POLL_INTERVAL_MS));
   }
   return null;
@@ -187,6 +189,7 @@ export async function connectPhoneServer(port: number): Promise<EnvironmentId> {
     autoStart: previous?.autoStart ?? true,
     host: "device",
   });
+  appAtomRegistry.set(phoneServerRuntimeAtom, IDLE_RUNTIME);
   await retireOtherPhoneEnvironments(environmentId);
   return environmentId;
 }
@@ -211,7 +214,7 @@ export async function startAndReconnectPhoneServer(
         ),
       );
     }
-    reconnect(settings.environmentId);
+    await reconnect(settings.environmentId);
     appAtomRegistry.set(phoneServerRuntimeAtom, IDLE_RUNTIME);
     return true;
   } catch (error) {
@@ -223,24 +226,32 @@ export async function startAndReconnectPhoneServer(
   }
 }
 
-function reconnect(environmentId: EnvironmentId) {
-  void runAtomCommand(appAtomRegistry, environmentCatalog.retryNow, environmentId, {
+async function reconnect(environmentId: EnvironmentId) {
+  const result = await runAtomCommand(appAtomRegistry, environmentCatalog.retryNow, environmentId, {
     reportFailure: false,
   });
+  if (AsyncResult.isFailure(result)) throw squashAtomCommandFailure(result);
 }
 
-/** Installs the newest server build and Claude Code, then restarts the server on them. */
-export async function updatePhoneServer(settings: PhoneServerSettings): Promise<void> {
-  if (updating) return;
+/** A stopped server stays stopped. Provider updates never restart it. */
+export async function updatePhoneServer(settings: PhoneServerSettings): Promise<boolean> {
+  if (updating) throw new Error(m(msg("Setup or an update is already running.")));
   updating = true;
   try {
+    const runningVersion = appAtomRegistry.get(
+      serverEnvironment.configValueAtom(settings.environmentId),
+    )?.environment.serverVersion;
     await deviceServer.update();
+    if (runningVersion && (await deviceServer.installedVersion()) === runningVersion) return false;
+    if (!deviceServer.active()) return true;
     await stopPhoneServerWhenSettled();
     const started = await startPhoneServer(settings.port);
     if (started !== settings.environmentId) {
       throw new Error(m(msg("A different T3 Code server is answering on this phone.")));
     }
-    reconnect(settings.environmentId);
+    await reconnect(settings.environmentId);
+    appAtomRegistry.set(phoneServerRuntimeAtom, IDLE_RUNTIME);
+    return true;
   } finally {
     updating = false;
   }

@@ -95,6 +95,32 @@ update_claude_repo() {
   apt-get update -o Dir::Etc::SourceList="$CLAUDE_LIST" -o Dir::Etc::SourceParts=- -o APT::Get::List-Cleanup=0
 }
 
+step_codex() {
+  npm install --prefix /usr/local --global --no-audit --no-fund @openai/codex@latest
+  codex --version
+}
+
+step_muse() {
+  curl -fsSL https://dev.meta.ai/install.sh | MUSE_LOGIN=0 bash
+  MUSE_NO_AUTO_UPDATE=1 muse --version
+}
+
+# scripts/install.sh now writes a two-line launcher. Older installs used a direct link.
+# proot may also represent a hard-linked launcher as a symlink to its backing file.
+t3_executable() {
+  [ -f "$T3_LINK" ] || return 0
+  local target
+  target=$(readlink -f "$T3_LINK" 2>/dev/null || true)
+  case "$target" in
+    "$T3_VERSIONS"/*/t3) printf '%s\n' "$target" ;;
+    *)
+      if [ "$(wc -c < "$T3_LINK")" -le 4096 ]; then
+        sed -n "2s/^exec '\([^']*\)' \"[$]@\"$/\1/p" "$T3_LINK"
+      fi
+      ;;
+  esac
+}
+
 # The newest release of this fork with a server for this CPU, through the official installer.
 # Keeps the version the server may still be running until the next update.
 step_t3() {
@@ -110,13 +136,18 @@ step_t3() {
   version=$(printf '%s\n' "$releases" | tr ',' '\n' \
     | sed -n "s/.*\"name\": *\"t3-\([^\"]*\)-linux-$arch\.tar\.gz\".*/\1/p" | head -n 1 || true)
   [ -n "$version" ] || { echo "No $RELEASE_REPO release has a Linux $arch server." >&2; exit 1; }
-  previous=$(readlink -f "$T3_LINK" 2>/dev/null || true)
+  previous=$(t3_executable)
   if [ "$previous" = "$T3_VERSIONS/$version/t3" ]; then
     echo "T3 Code $version is already installed."
     return
   fi
   curl -fsSL https://t3.codes/install.sh \
     | T3CODE_VERSION="$version" T3CODE_RELEASE_BASE_URL="https://github.com/$RELEASE_REPO/releases/download" sh
+  if [ "$(t3_executable)" != "$T3_VERSIONS/$version/t3" ]; then
+    echo "Couldn't verify the T3 Code launcher for $version." >&2
+    exit 1
+  fi
+  [ -n "$previous" ] || return 0
   for dir in "$T3_VERSIONS"/*/; do
     dir=${dir%/}
     [ "$dir/t3" = "$T3_VERSIONS/$version/t3" ] || [ "$dir/t3" = "$previous" ] || rm -rf "$dir"
@@ -133,16 +164,32 @@ step_cleanup() {
 step_status() {
   node=$(node --version 2>/dev/null || true)
   echo "node_version=${node#v}"
-  echo "claude_version=$(claude --version 2>/dev/null | head -n 1 | cut -d ' ' -f 1 || true)"
-  auth=$(claude auth status --json 2>/dev/null || true)
+  echo "claude_version=$(timeout 15 claude --version 2>/dev/null | head -n 1 | cut -d ' ' -f 1 || true)"
+  auth=$(timeout 15 claude auth status --json 2>/dev/null || true)
   case "$auth" in
     *'"loggedIn": true'* | *'"loggedIn":true'*) echo "claude_signed_in=true" ;;
-    *) echo "claude_signed_in=false" ;;
+    *'"loggedIn": false'* | *'"loggedIn":false'*) echo "claude_signed_in=false" ;;
+    *) echo "claude_signed_in=unknown" ;;
   esac
   echo "claude_plan=$(printf '%s\n' "$auth" | sed -n 's/.*"subscriptionType": *"\([^"]*\)".*/\1/p' | head -n 1)"
-  t3=$(readlink -f "$T3_LINK" 2>/dev/null || true)
+  if command -v codex >/dev/null; then echo "codex_installed=true"; fi
+  if command -v muse >/dev/null; then
+    echo "muse_version=$(MUSE_NO_AUTO_UPDATE=1 timeout 15 muse --version 2>/dev/null | head -n 1 || true)"
+    # Muse has no auth status command. Report only whether it has a saved Meta login.
+    if [ -s "$HOME/.config/muse/auth.json" ] && node -e '
+      const login = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).providers?.meta;
+      process.exit(login?.mechanism === "oauth" && login.access_token ? 0 : 1);
+    ' "$HOME/.config/muse/auth.json" 2>/dev/null; then
+      echo "muse_saved_login=true"
+    fi
+  fi
+  step_server_version
+}
+
+step_server_version() {
+  t3=$(t3_executable)
   case "$t3" in
-    */runtime/versions/*/t3) dir=${t3%/t3}; echo "t3_version=${dir##*/}" ;;
+    "$T3_VERSIONS"/*/t3) dir=${t3%/t3}; echo "t3_version=${dir##*/}" ;;
     *) echo "t3_version=" ;;
   esac
 }
@@ -152,8 +199,11 @@ case "${1:-}" in
   node) step_node ;;
   claude-code) step_claude_code ;;
   upgrade-claude-code) step_upgrade_claude_code ;;
+  codex) step_codex ;;
+  muse) step_muse ;;
   t3) step_t3 ;;
   cleanup) step_cleanup ;;
   status) step_status ;;
+  server-version) step_server_version ;;
   *) echo "Unknown step: ${1:-}" >&2; exit 2 ;;
 esac

@@ -26,7 +26,11 @@ const INSTALLER = `
 echo "install $T3CODE_VERSION from $T3CODE_RELEASE_BASE_URL" >> "$STUB_LOG"
 mkdir -p "$HOME/.t3/runtime/versions/$T3CODE_VERSION" "$HOME/.local/bin"
 touch "$HOME/.t3/runtime/versions/$T3CODE_VERSION/t3"
-ln -sfn "$HOME/.t3/runtime/versions/$T3CODE_VERSION/t3" "$HOME/.local/bin/t3"
+rm -f "$HOME/.local/bin/t3"
+cat > "$HOME/.local/bin/t3" <<LAUNCHER
+#!/bin/sh
+exec '$HOME/.t3/runtime/versions/$T3CODE_VERSION/t3' "\\$@"
+LAUNCHER
 `;
 
 interface Guest {
@@ -64,7 +68,12 @@ case "$*" in
 esac
 `,
   );
-  writeExecutable(NodePath.join(bin, "node"), "#!/bin/sh\necho v24.22.1\n");
+  writeExecutable(
+    NodePath.join(bin, "node"),
+    `#!/bin/sh
+if [ "$1" = "--version" ]; then echo v24.22.1; else exec "${process.execPath}" "$@"; fi
+`,
+  );
   writeExecutable(NodePath.join(bin, "apt-get"), `#!/bin/sh\necho "apt-get $*" >> "$STUB_LOG"\n`);
   writeExecutable(
     NodePath.join(bin, "claude"),
@@ -120,15 +129,17 @@ describe("device-runtime-setup.sh", () => {
     expect(NodeFS.readFileSync(guest.log, "utf8")).toBe(
       "install 0.1.3 from https://github.com/tebiggs/t3code/releases/download\n",
     );
-    expect(NodeFS.realpathSync(NodePath.join(guest.home, ".local/bin/t3"))).toBe(
-      NodePath.join(guest.version("0.1.3"), "t3"),
-    );
+    expect(guest.run("server-version").trim()).toBe("t3_version=0.1.3");
+    expect(guest.run("t3")).toContain("already installed");
   });
 
   it("keeps the build the server may still run and deletes older ones", () => {
     using guest = makeGuest();
     guest.link("0.1.1");
     guest.link("0.1.2");
+    const path = NodePath.join(guest.home, ".local/bin/t3");
+    NodeFS.unlinkSync(path);
+    writeExecutable(path, `#!/bin/sh\nexec '${guest.version("0.1.2")}/t3' "$@"\n`);
     guest.run("t3");
     expect(NodeFS.existsSync(guest.version("0.1.3"))).toBe(true);
     expect(NodeFS.existsSync(guest.version("0.1.2"))).toBe(true);
@@ -170,6 +181,48 @@ describe("device-runtime-setup.sh", () => {
     expect(NodeFS.readFileSync(guest.log, "utf8")).toContain(
       "apt-get install -y --only-upgrade claude-code",
     );
+  });
+
+  it("keeps server status available when Claude is signed out or its probe fails", () => {
+    using guest = makeGuest();
+    guest.link("0.1.3");
+    const claude = NodePath.join(guest.root, "bin/claude");
+    writeExecutable(
+      claude,
+      `#!/bin/sh
+if [ "$1" = "auth" ]; then echo '{"loggedIn":false}'; exit 1; fi
+`,
+    );
+    const signedOut = guest.run("status");
+    expect(signedOut).toContain("claude_signed_in=false");
+    expect(signedOut).toContain("t3_version=0.1.3");
+    writeExecutable(claude, "#!/bin/sh\nexit 1\n");
+    expect(guest.run("status")).toContain("claude_signed_in=unknown");
+  });
+
+  it("recognizes installed agents without signing in or returning Muse credentials", () => {
+    using guest = makeGuest();
+    const config = NodePath.join(guest.home, ".config/muse");
+    NodeFS.mkdirSync(config, { recursive: true });
+    const auth = NodePath.join(config, "auth.json");
+    writeExecutable(NodePath.join(guest.root, "bin/codex"), "#!/bin/sh\nexit 1\n");
+    writeExecutable(
+      NodePath.join(guest.root, "bin/muse"),
+      `#!/bin/sh
+[ "$MUSE_NO_AUTO_UPDATE" = 1 ] && [ "$1" = --version ] && echo "Muse 1.0"
+`,
+    );
+    NodeFS.writeFileSync(auth, '{"providers":{"meta":null}}');
+    expect(guest.run("status")).not.toContain("muse_saved_login=true");
+    NodeFS.writeFileSync(
+      auth,
+      '{"providers":{"meta":{"mechanism":"oauth","access_token":"private-value"}}}',
+    );
+    const status = guest.run("status");
+    expect(status).toContain("codex_installed=true");
+    expect(status).toContain("muse_version=Muse 1.0");
+    expect(status).toContain("muse_saved_login=true");
+    expect(status).not.toContain("private-value");
   });
 
   it("reports versions and the Claude sign-in for the app", () => {
