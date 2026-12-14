@@ -13486,7 +13486,6 @@
   "edc85da1259a16f5": "Håll den igång",
   "0f4af0ed10299a6d": "Medan servern körs visar T3 Code en avisering och håller telefonen vaken. Android kan stoppa agenter när många processer körs; inställningen för underordnade processer tar bort den gränsen.",
   "9b90ad9edea22290": "Telefonens lagring",
-  "39860daf28756df0": ["Tillåtet. Agenter kan nå ", ["path"], "."],
   "9b2c04cf2be06cfe": "Inte tillåtet. Agenter kan inte nå dina filer.",
   "1c2ca73ffc9e0cbf": "Batterianvändning",
   "d46d503792c53e8e": "Ställ in T3 Code på ”Obegränsad” om servern stoppar när skärmen är avstängd.",
@@ -14540,5 +14539,11 @@
   "386e1354cad165d1": ["Logga in på ", ["provider"], " på telefonen"],
   "729d5a19109c30cc": "Installera agenter, logga in eller hantera lagring",
   "f9336b698891556e": "Uppdatera telefonens server",
-  "2c84c2c61de8dd00": "Installerar den senaste T3 Code-servern. En omstart kan avbryta aktiva trådar."
+  "2c84c2c61de8dd00": "Installerar den senaste T3 Code-servern. En omstart kan avbryta aktiva trådar.",
+  "f9b2b1de6e5fba04": "Tillåtet",
+  "ed62eb3481826002": "Testa telefonens lagring",
+  "2f194528798cac39": "Skapa, läs och ta bort en tillfällig fil i Hämtade filer från Ubuntu.",
+  "099281b1d1f7df4e": "Ubuntu kan läsa och skriva filer i Hämtade filer. Spara Git-arkiv i hemkatalogen i Ubuntu.",
+  "f38c2d0e762b83dd": ["Återställ T3 Code ", ["version"]],
+  "6fffc58a5188e344": "Den föregående servern startar bara om den kan läsa den aktuella databasen."
 }

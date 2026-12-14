@@ -52,6 +52,7 @@ export interface DeviceRuntimeInspection {
   readonly museSavedLogin: boolean;
   readonly claudePlan: string | null;
   readonly t3Version: string | null;
+  readonly previousVersion: string | null;
 }
 
 export type AgentAccessPolicy = "ask" | "allow" | "deny";
@@ -83,6 +84,9 @@ declare class T3DeviceRuntimeModule extends NativeModule<DeviceRuntimeEvents> {
   openDeveloperSettings(): void;
   update(): Promise<void>;
   installProvider(id: "claude-code" | "codex" | "muse" | "upgrade-claude-code"): Promise<void>;
+  checkStorage(): Promise<void>;
+  confirmServer(version: string): Promise<void>;
+  restoreServer(): Promise<void>;
   serverActive(): boolean;
   cancelJob(): void;
   getJobLog(): ReadonlyArray<string>;
@@ -133,6 +137,7 @@ export function parseDeviceInspection(
     museSavedLogin: values.muse_saved_login === "true",
     claudePlan: nonEmpty(values.claude_plan),
     t3Version: nonEmpty(values.t3_version),
+    previousVersion: nonEmpty(values.previous_version),
   };
 }
 
@@ -180,5 +185,10 @@ export const deviceServer = {
   active: () => requireDeviceRuntime().serverActive(),
   installedVersion: async () => (await requireDeviceRuntime().inspect(true)).t3_version,
   update: () => requireDeviceRuntime().update(),
+  restore: () => requireDeviceRuntime().restoreServer(),
+  // Cleanup can wait for the next connection. The server already answered successfully.
+  async confirm(version: string | null) {
+    if (version) await deviceRuntime?.confirmServer(version).catch(() => undefined);
+  },
   logTail: () => requireDeviceRuntime().serverLog(15),
 };

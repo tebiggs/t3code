@@ -14664,7 +14664,6 @@
   "edc85da1259a16f5": "Keep it running",
   "0f4af0ed10299a6d": "While the server runs, T3 Code shows a notification and keeps the phone awake. Android may stop agents when many processes run; the child process setting lifts that limit.",
   "9b90ad9edea22290": "Phone storage",
-  "39860daf28756df0": ["Allowed. Agents can reach ", ["path"], "."],
   "9b2c04cf2be06cfe": "Not allowed. Agents can't reach your files.",
   "1c2ca73ffc9e0cbf": "Battery use",
   "d46d503792c53e8e": "Set T3 Code to Unrestricted if the server stops with the screen off.",
@@ -15803,5 +15802,11 @@
   "386e1354cad165d1": ["Zaloguj się do ", ["provider"], " na tym telefonie"],
   "729d5a19109c30cc": "Instaluj agentów, zaloguj się lub zarządzaj pamięcią telefonu",
   "f9336b698891556e": "Zaktualizuj serwer telefonu",
-  "2c84c2c61de8dd00": "Instaluje najnowszy serwer T3 Code. Ponowne uruchomienie może przerwać aktywne wątki."
+  "2c84c2c61de8dd00": "Instaluje najnowszy serwer T3 Code. Ponowne uruchomienie może przerwać aktywne wątki.",
+  "f9b2b1de6e5fba04": "Dozwolone",
+  "ed62eb3481826002": "Sprawdź pamięć telefonu",
+  "2f194528798cac39": "Utwórz, odczytaj i usuń plik tymczasowy w folderze Pobrane z poziomu Ubuntu.",
+  "099281b1d1f7df4e": "Ubuntu może odczytywać i zapisywać pliki w folderze Pobrane. Repozytoria Git przechowuj w katalogu domowym Ubuntu.",
+  "f38c2d0e762b83dd": ["Przywróć T3 Code ", ["version"]],
+  "6fffc58a5188e344": "Poprzedni serwer uruchomi się tylko wtedy, gdy może odczytać bieżącą bazę danych."
 }

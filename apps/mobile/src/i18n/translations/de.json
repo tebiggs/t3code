@@ -13653,7 +13653,6 @@
   "edc85da1259a16f5": "Am Laufen halten",
   "0f4af0ed10299a6d": "Solange der Server läuft, zeigt T3 Code eine Benachrichtigung und hält das Telefon wach. Android kann Agenten beenden, wenn viele Prozesse laufen; die Einstellung für untergeordnete Prozesse hebt diese Grenze auf.",
   "9b90ad9edea22290": "Telefonspeicher",
-  "39860daf28756df0": ["Erlaubt. Agenten erreichen ", ["path"], "."],
   "9b2c04cf2be06cfe": "Nicht erlaubt. Agenten erreichen deine Dateien nicht.",
   "1c2ca73ffc9e0cbf": "Akkunutzung",
   "d46d503792c53e8e": "Stelle T3 Code auf „Uneingeschränkt“, wenn der Server bei ausgeschaltetem Bildschirm stoppt.",
@@ -14747,5 +14746,11 @@
   "386e1354cad165d1": ["Auf diesem Smartphone bei ", ["provider"], " anmelden"],
   "729d5a19109c30cc": "Agenten installieren, anmelden oder Speicher verwalten",
   "f9336b698891556e": "Smartphone-Server aktualisieren",
-  "2c84c2c61de8dd00": "Installiert den neuesten T3 Code-Server. Ein Neustart kann laufende Threads unterbrechen."
+  "2c84c2c61de8dd00": "Installiert den neuesten T3 Code-Server. Ein Neustart kann laufende Threads unterbrechen.",
+  "f9b2b1de6e5fba04": "Erlaubt",
+  "ed62eb3481826002": "Telefonspeicher testen",
+  "2f194528798cac39": "Von Ubuntu aus eine temporäre Datei in Downloads erstellen, lesen und löschen.",
+  "099281b1d1f7df4e": "Ubuntu kann Dateien in Downloads lesen und schreiben. Bewahre Git-Repositorys im Ubuntu-Home-Verzeichnis auf.",
+  "f38c2d0e762b83dd": ["T3 Code ", ["version"], " wiederherstellen"],
+  "6fffc58a5188e344": "Der vorherige Server wird nur gestartet, wenn er die aktuelle Datenbank lesen kann."
 }

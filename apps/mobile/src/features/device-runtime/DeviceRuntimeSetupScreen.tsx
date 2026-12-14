@@ -29,6 +29,7 @@ import {
   startAndReconnectPhoneServer,
   usePhoneServerRuntime,
   stopPhoneServerWhenSettled,
+  updatePhoneServer,
 } from "../phone/phone-server";
 import { releasePhoneSharing } from "../phone/phone-sharing-commands";
 import { PhoneSharingSection } from "../phone/PhoneSharingSection";
@@ -168,6 +169,7 @@ export function DeviceRuntimeSetupScreen() {
     };
   }, [native, inspect, connected, settings]);
   const installing = status.job?.running === true;
+  const previousVersion = inspection?.previousVersion;
 
   const signingIn =
     status.login?.state === "starting" ||
@@ -311,6 +313,19 @@ export function DeviceRuntimeSetupScreen() {
                 disabled={disabled}
                 onPress={() => void onSetEnvironmentEnabled(environment.environmentId, true)}
               />
+            ) : settings && environment?.connectionState === "unsupported" ? (
+              <>
+                {serverError ? <StepText>{serverError}</StepText> : null}
+                <Button
+                  label={gt`Open settings`}
+                  tone="primary"
+                  onPress={() =>
+                    navigation.navigate("SettingsEnvironmentDetail", {
+                      environmentId: settings.environmentId,
+                    })
+                  }
+                />
+              </>
             ) : settings && environment ? (
               <SavedServer
                 environmentId={settings.environmentId}
@@ -343,6 +358,21 @@ export function DeviceRuntimeSetupScreen() {
               <StepText>{`T3 Code ${inspection.t3Version}`}</StepText>
             ) : null}
           </View>
+          {previousVersion &&
+          settings &&
+          environment?.isEnabled &&
+          !connected &&
+          !status.serverRunning ? (
+            <ListRow
+              icon="arrow.clockwise"
+              label={gt`Restore T3 Code ${{ version: previousVersion }}`}
+              description={gt`Only starts the previous server if it can read your current database.`}
+              disabled={disabled}
+              onPress={() =>
+                void run("restore", () => updatePhoneServer(settings, "restore").finally(inspect))
+              }
+            />
+          ) : null}
         </SettingsSection>
 
         {failure && (status.installed || failure !== status.job?.error) ? (
@@ -412,12 +442,27 @@ export function DeviceRuntimeSetupScreen() {
               icon="internaldrive"
               label={gt`Phone storage`}
               description={
-                status.storageAccess
-                  ? gt`Allowed. Agents can reach ${{ path: "/sdcard" }}.`
-                  : gt`Not allowed. Agents can't reach your files.`
+                status.storageAccess ? gt`Allowed` : gt`Not allowed. Agents can't reach your files.`
               }
               onPress={() => void requestStorageAccess()}
             />
+            {status.storageAccess ? (
+              <ListRow
+                icon="folder"
+                label={gt`Test phone storage`}
+                description={gt`Create, read and delete a temporary file in Downloads from Ubuntu.`}
+                disabled={disabled}
+                onPress={() =>
+                  void run("storage", async () => {
+                    await native.checkStorage();
+                    Dialog.alert(
+                      gt`Phone storage`,
+                      gt`Ubuntu can read and write files in Downloads. Keep Git repositories in Ubuntu home.`,
+                    );
+                  })
+                }
+              />
+            ) : null}
             <ListRow
               icon="bolt.circle"
               label={gt`Battery use`}

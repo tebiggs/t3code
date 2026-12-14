@@ -13605,7 +13605,6 @@
   "edc85da1259a16f5": "Manter em execução",
   "0f4af0ed10299a6d": "Enquanto o servidor está em execução, o T3 Code mostra uma notificação e mantém o telefone ativo. O Android pode parar os agentes quando muitos processos estão em execução; a configuração de processos filhos remove esse limite.",
   "9b90ad9edea22290": "Armazenamento do telefone",
-  "39860daf28756df0": ["Permitido. Os agentes podem acessar ", ["path"], "."],
   "9b2c04cf2be06cfe": "Não permitido. Os agentes não podem acessar seus arquivos.",
   "1c2ca73ffc9e0cbf": "Uso da bateria",
   "d46d503792c53e8e": "Defina o T3 Code como \"Sem restrições\" se o servidor parar com a tela desligada.",
@@ -14687,5 +14686,11 @@
   "386e1354cad165d1": ["Entrar em ", ["provider"], " neste celular"],
   "729d5a19109c30cc": "Instalar agentes, entrar ou gerenciar o armazenamento",
   "f9336b698891556e": "Atualizar o servidor do celular",
-  "2c84c2c61de8dd00": "Instala o servidor mais recente do T3 Code. Reiniciar pode interromper conversas ativas."
+  "2c84c2c61de8dd00": "Instala o servidor mais recente do T3 Code. Reiniciar pode interromper conversas ativas.",
+  "f9b2b1de6e5fba04": "Permitido",
+  "ed62eb3481826002": "Testar armazenamento do celular",
+  "2f194528798cac39": "Criar, ler e excluir um arquivo temporário em Downloads pelo Ubuntu.",
+  "099281b1d1f7df4e": "O Ubuntu pode ler e gravar arquivos em Downloads. Mantenha os repositórios Git na pasta pessoal do Ubuntu.",
+  "f38c2d0e762b83dd": ["Restaurar o T3 Code ", ["version"]],
+  "6fffc58a5188e344": "O servidor anterior só é iniciado se puder ler o banco de dados atual."
 }

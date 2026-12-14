@@ -179,6 +179,28 @@ class T3DeviceRuntimeModule : Module() {
       }
     }
 
+    AsyncFunction("checkStorage") { promise: Promise ->
+      val context = requireContext()
+      inBackground(promise) {
+        runMaintenance(context, "storage")
+      }
+    }
+
+    AsyncFunction("confirmServer") { version: String, promise: Promise ->
+      val context = requireContext()
+      inBackground(promise) {
+        val pending = File(DeviceRuntime(context) {}.rootfs, "root/.t3/runtime/phone-pending")
+        if (DeviceServer.running && pending.isFile) runMaintenance(context, "confirm", version)
+      }
+    }
+
+    AsyncFunction("restoreServer") { promise: Promise ->
+      val context = requireContext()
+      inBackground(promise) {
+        runMaintenance(context, "restore")
+      }
+    }
+
     Function("serverActive") { DeviceServer.active() }
 
     Function("startServer") { port: Int -> DeviceServer.start(requireContext(), port) }
@@ -273,6 +295,25 @@ class T3DeviceRuntimeModule : Module() {
     }
   }
 
+  private fun runMaintenance(context: Context, step: String, version: String? = null) {
+    val runtime = DeviceRuntime(context) {}
+    synchronized(this) {
+      if (activeJob != null) throw CodedException("ERR_DEVICE_RUNTIME_BUSY", localized("Setup or an update is already running."), null)
+      activeJob = runtime
+    }
+    try {
+      if (step == "restore") {
+        if (DeviceServer.active()) throw RuntimeJobFailed(localized("The server is running on this phone."))
+        runtime.writeInstaller()
+      }
+      val script = context.assets.open("device-runtime-setup.sh").bufferedReader().use { it.readText() }
+      val (code, output) = runtime.capture(listOfNotNull("/bin/bash", "-s", "--", step, version), stdin = script)
+      if (code != 0) throw RuntimeJobFailed(output.trim().lines().takeLast(3).joinToString("\n"))
+    } finally {
+      synchronized(this) { activeJob = null }
+    }
+  }
+
   private fun startJob(
     context: Context,
     kind: String,
@@ -296,6 +337,7 @@ class T3DeviceRuntimeModule : Module() {
         for ((index, step) in steps.withIndex()) {
           setJobState(kind, true, step, index, steps.size, null)
           appendLog("@@ ${step.title}")
+          if (step.id == "t3") runtime.writeInstaller()
           val code = runStep(runtime, step, script)
           if (code != 0) {
             val tail = synchronized(jobLog) { jobLog.filterNot { it.startsWith("@@") }.takeLast(4) }

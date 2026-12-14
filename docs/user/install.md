@@ -86,10 +86,11 @@ This fork’s Android app can run Claude Code, Codex and Muse Code on a 64-bit p
 2. Tap **Install**, then **Connect** to add the phone as an environment. Installation continues in the background.
 3. Under **Providers**, install the agents you want and sign in to each one. You can add more later from **Setup and checks** on the phone’s environment page.
 
-The server keeps the phone awake and shows a notification while it runs. It starts when you open T3 Code unless you stopped it. To let agents reach files at `/sdcard`, allow **Phone storage**. Keep Git repositories in Ubuntu’s home folder because shared phone storage lacks Unix file permissions and symlinks.
+The server keeps the phone awake and shows a notification while it runs. It starts when you open T3 Code unless you stopped it. To let agents reach files at `/sdcard`, allow **Phone storage**. Use **Test phone storage** to check that Ubuntu can create, read and delete a temporary file in Downloads. Keep Git repositories in Ubuntu’s home folder because shared phone storage lacks Unix file permissions and symlinks.
 
 - If an agent signs out, open **Setup and checks** and sign in to that agent again. Your phone stays paired. If the app loses its own connection, try **Start server** or **Reconnect**. Use **Pair again** if the server rejects the app’s sign-in.
-- **Update phone server** on the phone’s environment page installs the latest server from this fork. A restart can interrupt threads. Update agents separately under **Providers**.
+- **Update phone server** on the phone’s environment page installs the latest compatible server on your current release channel. New installs use this fork’s nightly builds. A restart can interrupt threads. Update agents separately under **Providers**.
+- If the server stops working after an update, open **Setup and checks** while it’s stopped. **Restore T3 Code** starts the previous version only if it can read the current database.
 - **Reinstall** and **Remove from this phone** delete Ubuntu, including projects, accounts and threads stored there.
 - Agents reach Android through Termux:API's commands, flags and output, such as
   `termux-open` (also `xdg-open`), `termux-clipboard-get`, `termux-notification`,

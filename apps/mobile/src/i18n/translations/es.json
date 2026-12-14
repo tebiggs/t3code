@@ -13613,7 +13613,6 @@
   "edc85da1259a16f5": "Mantenerlo en marcha",
   "0f4af0ed10299a6d": "Mientras el servidor está en marcha, T3 Code muestra una notificación y mantiene el teléfono activo. Android puede detener los agentes cuando hay muchos procesos en ejecución; el ajuste de procesos secundarios elimina ese límite.",
   "9b90ad9edea22290": "Almacenamiento del teléfono",
-  "39860daf28756df0": ["Permitido. Los agentes pueden acceder a ", ["path"], "."],
   "9b2c04cf2be06cfe": "No permitido. Los agentes no pueden acceder a tus archivos.",
   "1c2ca73ffc9e0cbf": "Uso de batería",
   "d46d503792c53e8e": "Configura T3 Code como «Sin restricciones» si el servidor se detiene con la pantalla apagada.",
@@ -14713,5 +14712,11 @@
   "386e1354cad165d1": ["Iniciar sesión en ", ["provider"], " en este teléfono"],
   "729d5a19109c30cc": "Instalar agentes, iniciar sesión o gestionar el almacenamiento",
   "f9336b698891556e": "Actualizar el servidor del teléfono",
-  "2c84c2c61de8dd00": "Instala el servidor de T3 Code más reciente. Un reinicio puede interrumpir los hilos activos."
+  "2c84c2c61de8dd00": "Instala el servidor de T3 Code más reciente. Un reinicio puede interrumpir los hilos activos.",
+  "f9b2b1de6e5fba04": "Permitido",
+  "ed62eb3481826002": "Probar el almacenamiento del teléfono",
+  "2f194528798cac39": "Crear, leer y eliminar un archivo temporal en Descargas desde Ubuntu.",
+  "099281b1d1f7df4e": "Ubuntu puede leer y escribir archivos en Descargas. Guarda los repositorios de Git en tu carpeta personal de Ubuntu.",
+  "f38c2d0e762b83dd": ["Restaurar T3 Code ", ["version"]],
+  "6fffc58a5188e344": "El servidor anterior solo se inicia si puede leer la base de datos actual."
 }

@@ -13658,7 +13658,6 @@
   "edc85da1259a16f5": "Le garder actif",
   "0f4af0ed10299a6d": "Tant que le serveur tourne, T3 Code affiche une notification et garde le téléphone éveillé. Android peut arrêter les agents quand beaucoup de processus tournent ; le réglage des processus enfants lève cette limite.",
   "9b90ad9edea22290": "Stockage du téléphone",
-  "39860daf28756df0": ["Autorisé. Les agents peuvent accéder à ", ["path"], "."],
   "9b2c04cf2be06cfe": "Non autorisé. Les agents ne peuvent pas accéder à vos fichiers.",
   "1c2ca73ffc9e0cbf": "Utilisation de la batterie",
   "d46d503792c53e8e": "Réglez T3 Code sur « Sans restriction » si le serveur s’arrête quand l’écran est éteint.",
@@ -14752,5 +14751,11 @@
   "386e1354cad165d1": ["Se connecter à ", ["provider"], " sur ce téléphone"],
   "729d5a19109c30cc": "Installer des agents, se connecter ou gérer le stockage",
   "f9336b698891556e": "Mettre à jour le serveur du téléphone",
-  "2c84c2c61de8dd00": "Installe le dernier serveur T3 Code. Un redémarrage peut interrompre les fils actifs."
+  "2c84c2c61de8dd00": "Installe le dernier serveur T3 Code. Un redémarrage peut interrompre les fils actifs.",
+  "f9b2b1de6e5fba04": "Autorisé",
+  "ed62eb3481826002": "Tester le stockage du téléphone",
+  "2f194528798cac39": "Créer, lire et supprimer un fichier temporaire dans Téléchargements depuis Ubuntu.",
+  "099281b1d1f7df4e": "Ubuntu peut lire et écrire des fichiers dans Téléchargements. Conservez vos dépôts Git dans votre dossier personnel Ubuntu.",
+  "f38c2d0e762b83dd": ["Restaurer T3 Code ", ["version"]],
+  "6fffc58a5188e344": "Le serveur précédent ne démarre que s’il peut lire la base de données actuelle."
 }
