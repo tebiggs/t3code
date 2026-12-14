@@ -10,6 +10,8 @@ CLAUDE_MANAGED=${CLAUDE_MANAGED:-/etc/claude-code}
 RELEASE_REPO=tebiggs/t3code
 T3_LINK="$HOME/.local/bin/t3"
 T3_VERSIONS="$HOME/.t3/runtime/versions"
+T3_PREVIOUS="$HOME/.t3/runtime/phone-previous"
+T3_PENDING="$HOME/.t3/runtime/phone-pending"
 
 # Phones drop connections while they switch networks.
 curl() {
@@ -95,6 +97,82 @@ update_claude_repo() {
   apt-get update -o Dir::Etc::SourceList="$CLAUDE_LIST" -o Dir::Etc::SourceParts=- -o APT::Get::List-Cleanup=0
 }
 
+# Older installers made a symlink. New ones write an exact two-line shell launcher.
+current_version() {
+  local target version
+  if [ -L "$T3_LINK" ]; then
+    target=$(readlink -f "$T3_LINK") || return 1
+  elif [ -f "$T3_LINK" ]; then
+    target=$(sed -n "2s/^exec '\\([^']*\\)' .*$/\\1/p" "$T3_LINK")
+    [ "$(cat "$T3_LINK")" = "$(printf '#!/bin/sh\nexec \x27%s\x27 "$@"\n' "$target")" ] || return 1
+  else
+    return 1
+  fi
+  version=${target#"$T3_VERSIONS/"}
+  version=${version%/t3}
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]] &&
+    [ "$target" = "$T3_VERSIONS/$version/t3" ] && [ -f "$target" ] && echo "$version"
+}
+
+select_version() {
+  T3CODE_VERSION="$1" T3CODE_RELEASE_BASE_URL="https://github.com/$RELEASE_REPO/releases/download" \
+    sh "${T3_INSTALLER:-/usr/local/share/t3/install.sh}"
+  [ "$(current_version)" = "$1" ] || { echo "Unexpected T3 Code launcher." >&2; exit 1; }
+}
+
+# Only a confirmed start may retire an older runtime. An interrupted update can leave the
+# previous server running even though the launcher already points to a newer version.
+step_confirm() {
+  local version previous dir
+  version=$(current_version) || return 1
+  [ "$version" = "${1:-}" ] && [ "$(cat "$T3_PENDING" 2>/dev/null)" = "$version" ] || return 0
+  rm -f "$T3_PENDING"
+  previous=$(previous_version) || return 0
+  [ "$previous" != "$version" ] || return 0
+  for dir in "$T3_VERSIONS"/*; do
+    [[ "${dir##*/}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]] || continue
+    [ -d "$dir" ] && [ ! -L "$dir" ] && [ -f "$dir/.install-complete" ] || continue
+    [ "$(cat "$dir/.install-complete")" = "${dir##*/}" ] || continue
+    [ "$dir" = "$T3_VERSIONS/$version" ] || [ "$dir" = "$T3_VERSIONS/$previous" ] || rm -rf "$dir"
+  done
+}
+
+previous_version() {
+  local version
+  version=$(cat "$T3_PREVIOUS" 2>/dev/null) || return 1
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]] &&
+    [ ! -L "$T3_VERSIONS/$version" ] && [ -x "$T3_VERSIONS/$version/t3" ] &&
+    [ "$(cat "$T3_VERSIONS/$version/.install-complete" 2>/dev/null)" = "$version" ] && echo "$version"
+}
+
+step_restore() {
+  local version current db
+  version=$(previous_version)
+  current=$(current_version)
+  db="$HOME/.t3/userdata/statev2.sqlite"
+  [ -f "$db" ] || { echo "Cannot verify the phone database." >&2; exit 1; }
+  "$T3_VERSIONS/$version/t3" __service-preflight --database-path "$db" --launcher-protocol 4 |
+    node -e 'const result = JSON.parse(require("fs").readFileSync(0, "utf8"));
+      if (result.status !== "ready" || result.launcherProtocol !== 4 || result.version !== process.argv[1]) {
+        console.error(result.reason || "Cannot verify database compatibility.");
+        process.exit(1);
+      }' "$version"
+  select_version "$version"
+  echo "$current" > "$T3_PREVIOUS"
+  rm -f "$T3_PENDING"
+}
+
+step_storage() {
+  local directory=${T3_DOWNLOADS:-/sdcard/Download}
+  # Android's shared storage can reject test -w while ordinary writes succeed.
+  probe=$(mktemp "$directory/.t3-check-XXXXXXXX") || { echo "Could not create a file in Downloads." >&2; exit 1; }
+  trap 'rm -f -- "$probe"' EXIT
+  printf 't3' > "$probe" || { echo "Could not write the test file." >&2; exit 1; }
+  [ "$(cat "$probe")" = t3 ] || { echo "Could not read back the test file." >&2; exit 1; }
+  rm -- "$probe" || { echo "Could not delete the test file." >&2; exit 1; }
+  trap - EXIT
+}
+
 # The newest release of this fork with a server for this CPU, through the official installer.
 # Keeps the version the server may still be running until the next update.
 step_t3() {
@@ -102,25 +180,37 @@ step_t3() {
     aarch64) arch=arm64 ;;
     *) arch=x64 ;;
   esac
-  if ! releases=$(curl -fsSL "https://api.github.com/repos/$RELEASE_REPO/releases?per_page=30"); then
+  if ! releases=$(curl -fsSL "https://api.github.com/repos/$RELEASE_REPO/releases?per_page=100&page=1"); then
     echo "Couldn't check $RELEASE_REPO for releases. Check the connection and try again." >&2
     exit 1
   fi
-  # One field per line, so compact and pretty-printed JSON both list the newest release first.
-  version=$(printf '%s\n' "$releases" | tr ',' '\n' \
-    | sed -n "s/.*\"name\": *\"t3-\([^\"]*\)-linux-$arch\.tar\.gz\".*/\1/p" | head -n 1 || true)
-  [ -n "$version" ] || { echo "No $RELEASE_REPO release has a Linux $arch server." >&2; exit 1; }
-  previous=$(readlink -f "$T3_LINK" 2>/dev/null || true)
-  if [ "$previous" = "$T3_VERSIONS/$version/t3" ]; then
+  previous=$(current_version || true)
+  # Match cliReleaseChannelOf in packages/shared. Fresh phones follow the fork nightly.
+  version=$(node -e '
+    const releases = JSON.parse(require("fs").readFileSync(0, "utf8"));
+    const channel = (v) => /^[^-+]+-(nightly|preview)\.\d{8}\.\d+$/.exec(v)?.[1] ?? "stable";
+    const track = process.argv[2] ? channel(process.argv[2]) : "nightly";
+    for (const release of releases) {
+      const v = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(release.tag_name)?.[1];
+      if (release.draft || !v || channel(v) !== track) continue;
+      if (release.assets.some(asset => asset.name === "t3-" + v + "-linux-" + process.argv[1] + ".tar.gz")) {
+        console.log(v);
+        break;
+      }
+    }' "$arch" "$previous" <<< "$releases")
+  [ -n "$version" ] || { echo "No $RELEASE_REPO release has a Linux $arch server on this channel." >&2; exit 1; }
+  if [ "$previous" = "$version" ]; then
     echo "T3 Code $version is already installed."
     return
   fi
-  curl -fsSL https://t3.codes/install.sh \
-    | T3CODE_VERSION="$version" T3CODE_RELEASE_BASE_URL="https://github.com/$RELEASE_REPO/releases/download" sh
-  for dir in "$T3_VERSIONS"/*/; do
-    dir=${dir%/}
-    [ "$dir/t3" = "$T3_VERSIONS/$version/t3" ] || [ "$dir/t3" = "$previous" ] || rm -rf "$dir"
-  done
+  select_version "$version"
+  if [ -n "$previous" ]; then
+    # A second update after a failed restart must still offer the last working version.
+    if [ "$(cat "$T3_PENDING" 2>/dev/null || true)" != "$previous" ] || ! previous_version >/dev/null; then
+      echo "$previous" > "$T3_PREVIOUS"
+    fi
+    echo "$version" > "$T3_PENDING"
+  fi
 }
 
 # apt's indexes take about 150 MB, and every install or upgrade fetches them first.
@@ -140,11 +230,8 @@ step_status() {
     *) echo "claude_signed_in=false" ;;
   esac
   echo "claude_plan=$(printf '%s\n' "$auth" | sed -n 's/.*"subscriptionType": *"\([^"]*\)".*/\1/p' | head -n 1)"
-  t3=$(readlink -f "$T3_LINK" 2>/dev/null || true)
-  case "$t3" in
-    */runtime/versions/*/t3) dir=${t3%/t3}; echo "t3_version=${dir##*/}" ;;
-    *) echo "t3_version=" ;;
-  esac
+  echo "t3_version=$(current_version || true)"
+  echo "previous_version=$(previous_version || true)"
 }
 
 case "${1:-}" in
@@ -153,6 +240,9 @@ case "${1:-}" in
   claude-code) step_claude_code ;;
   upgrade-claude-code) step_upgrade_claude_code ;;
   t3) step_t3 ;;
+  confirm) step_confirm "${2:-}" ;;
+  restore) step_restore ;;
+  storage) step_storage ;;
   cleanup) step_cleanup ;;
   status) step_status ;;
   *) echo "Unknown step: ${1:-}" >&2; exit 2 ;;

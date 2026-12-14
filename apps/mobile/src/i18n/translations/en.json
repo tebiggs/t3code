@@ -13403,7 +13403,6 @@
   "edc85da1259a16f5": "Keep it running",
   "0f4af0ed10299a6d": "While the server runs, T3 Code shows a notification and keeps the phone awake. Android may stop agents when many processes run; the child process setting lifts that limit.",
   "9b90ad9edea22290": "Phone storage",
-  "39860daf28756df0": ["Allowed. Agents can reach ", ["path"], "."],
   "9b2c04cf2be06cfe": "Not allowed. Agents can't reach your files.",
   "1c2ca73ffc9e0cbf": "Battery use",
   "d46d503792c53e8e": "Set T3 Code to Unrestricted if the server stops with the screen off.",
@@ -14455,5 +14454,14 @@
     ]
   ],
   "bd552766bcbbe3b3": "Desktop app",
-  "eaf3beb8101eccd9": "None selected"
+  "eaf3beb8101eccd9": "None selected",
+  "f9b2b1de6e5fba04": "Allowed",
+  "ed62eb3481826002": "Test phone storage",
+  "2f194528798cac39": "Create, read and delete a temporary file in Downloads from Ubuntu.",
+  "099281b1d1f7df4e": "Ubuntu can read and write files in Downloads. Keep Git repositories in Ubuntu home.",
+  "f38c2d0e762b83dd": ["Restore T3 Code ", ["version"]],
+  "6fffc58a5188e344": "Only starts the previous server if it can read your current database.",
+  "81a1535c584a3d97": "Last notification failed",
+  "129734a82ecd5bb4": ["Renew the push link for ", ["machine"]],
+  "77fcdcbb424ead8d": "Wake and recheck"
 }
