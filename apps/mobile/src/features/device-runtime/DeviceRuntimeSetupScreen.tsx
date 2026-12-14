@@ -17,7 +17,6 @@ import {
   connectPhoneServer,
   forgetPhoneEnvironments,
   stopPhoneServerWhenSettled,
-  updatePhoneServer,
 } from "../phone/phone-server";
 import { releasePhoneSharing } from "../phone/phone-sharing-commands";
 import { PhoneSharingSection } from "../phone/PhoneSharingSection";
@@ -142,7 +141,6 @@ export function DeviceRuntimeSetupScreen() {
     };
   }, [native, inspect]);
   const installing = status.job?.running === true;
-  const previousVersion = inspection?.previousVersion;
 
   const current: StepId | "ready" = !status.installed
     ? "install"
@@ -357,27 +355,12 @@ export function DeviceRuntimeSetupScreen() {
               icon="internaldrive"
               label={gt`Phone storage`}
               description={
-                status.storageAccess ? gt`Allowed` : gt`Not allowed. Agents can't reach your files.`
+                status.storageAccess
+                  ? gt`Allowed. Agents can reach ${{ path: "/sdcard" }}.`
+                  : gt`Not allowed. Agents can't reach your files.`
               }
               onPress={() => void requestStorageAccess()}
             />
-            {status.storageAccess ? (
-              <ListRow
-                icon="folder"
-                label={gt`Test phone storage`}
-                description={gt`Create, read and delete a temporary file in Downloads from Ubuntu.`}
-                disabled={busy !== null || installing}
-                onPress={() =>
-                  void run("storage", async () => {
-                    await native.checkStorage();
-                    Dialog.alert(
-                      gt`Phone storage`,
-                      gt`Ubuntu can read and write files in Downloads. Keep Git repositories in Ubuntu home.`,
-                    );
-                  })
-                }
-              />
-            ) : null}
             <ListRow
               icon="bolt.circle"
               label={gt`Battery use`}
@@ -412,20 +395,6 @@ export function DeviceRuntimeSetupScreen() {
               description={installing ? gt`Setup output` : gt`Setup output and the server's log`}
               onPress={() => setShowLog((value) => !value)}
             />
-            {previousVersion && settings && !status.serverRunning ? (
-              <ListRow
-                icon="arrow.clockwise"
-                label={gt`Restore T3 Code ${{ version: previousVersion }}`}
-                description={gt`Only starts the previous server if it can read your current database.`}
-                disabled={busy !== null || installing}
-                onPress={() =>
-                  void run("restore", async () => {
-                    await updatePhoneServer(settings, "restore");
-                    inspect();
-                  })
-                }
-              />
-            ) : null}
             {showLog ? <LogView installing={installing} /> : null}
             {status.installed ? (
               <ListRow

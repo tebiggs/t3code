@@ -13487,6 +13487,8 @@
     " Länka den igen för att förnya."
   ],
   "b165584fda630dbe": ["Inte länkad till ", ["host"], ", så dess trådar skickar inga aviseringar."],
+  "81a1535c584a3d97": "Det senaste meddelandet kunde inte skickas",
+  "129734a82ecd5bb4": ["Förnya push-länken för ", ["machine"]],
   "0b2f6ebd6d5db070": "Push-värd",
   "83d9085f7b04b2db": "Miljön som startades med en FCM-nyckel skickar den här telefonens aviseringar. Andra når den via en länk till den under Inställningar → Miljöer → Länkade miljöer; länkar gäller i 30 dagar.",
   "26bd0b533af035b3": "Ingen push-värd",
@@ -13501,6 +13503,7 @@
   "edc85da1259a16f5": "Håll den igång",
   "0f4af0ed10299a6d": "Medan servern körs visar T3 Code en avisering och håller telefonen vaken. Android kan stoppa agenter när många processer körs; inställningen för underordnade processer tar bort den gränsen.",
   "9b90ad9edea22290": "Telefonens lagring",
+  "39860daf28756df0": ["Tillåtet. Agenter kan nå ", ["path"], "."],
   "9b2c04cf2be06cfe": "Inte tillåtet. Agenter kan inte nå dina filer.",
   "1c2ca73ffc9e0cbf": "Batterianvändning",
   "d46d503792c53e8e": "Ställ in T3 Code på ”Obegränsad” om servern stoppar när skärmen är avstängd.",
@@ -14433,6 +14436,7 @@
   ],
   "c868b348e6b2f4b0": "Ta bort från kön",
   "a8edc9a3b31cf829": "Ta bort från kön?",
+  "77fcdcbb424ead8d": "Väck och kontrollera igen",
   "a45f162134891f94": "Flottuppdateringar",
   "96f42d1641662f89": "Uppdaterar flotta",
   "6f75045b462066b6": "Flottuppdatering misslyckades",
@@ -14541,14 +14545,5 @@
     ]
   ],
   "bd552766bcbbe3b3": "Skrivbordsapp",
-  "eaf3beb8101eccd9": "Inget valt",
-  "f9b2b1de6e5fba04": "Tillåtet",
-  "ed62eb3481826002": "Testa telefonens lagring",
-  "2f194528798cac39": "Skapa, läs och ta bort en tillfällig fil i Hämtade filer från Ubuntu.",
-  "099281b1d1f7df4e": "Ubuntu kan läsa och skriva filer i Hämtade filer. Spara Git-arkiv i hemkatalogen i Ubuntu.",
-  "f38c2d0e762b83dd": ["Återställ T3 Code ", ["version"]],
-  "6fffc58a5188e344": "Den föregående servern startar bara om den kan läsa den aktuella databasen.",
-  "81a1535c584a3d97": "Det senaste meddelandet kunde inte skickas",
-  "129734a82ecd5bb4": ["Förnya push-länken för ", ["machine"]],
-  "77fcdcbb424ead8d": "Väck och kontrollera igen"
+  "eaf3beb8101eccd9": "Inget valt"
 }

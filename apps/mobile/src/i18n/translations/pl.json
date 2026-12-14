@@ -14665,6 +14665,8 @@
   "4ea5a73564184e3e": ["Sends to ", ["host"], ". Link expires ", ["expires"], "."],
   "fab039e475cea43d": ["Can't reach ", ["host"], ": ", ["error"], " Link it again to renew."],
   "b165584fda630dbe": ["Not linked to ", ["host"], ", so its threads don't notify."],
+  "81a1535c584a3d97": "Nie udało się wysłać ostatniego powiadomienia",
+  "129734a82ecd5bb4": ["Odnów połączenie push dla ", ["machine"]],
   "0b2f6ebd6d5db070": "Push host",
   "83d9085f7b04b2db": "The environment started with an FCM key sends this phone's notifications. Others reach it through a link to it in Settings → Environments → Linked environments; links last 30 days.",
   "26bd0b533af035b3": "No push host",
@@ -14679,6 +14681,7 @@
   "edc85da1259a16f5": "Keep it running",
   "0f4af0ed10299a6d": "While the server runs, T3 Code shows a notification and keeps the phone awake. Android may stop agents when many processes run; the child process setting lifts that limit.",
   "9b90ad9edea22290": "Phone storage",
+  "39860daf28756df0": ["Allowed. Agents can reach ", ["path"], "."],
   "9b2c04cf2be06cfe": "Not allowed. Agents can't reach your files.",
   "1c2ca73ffc9e0cbf": "Battery use",
   "d46d503792c53e8e": "Set T3 Code to Unrestricted if the server stops with the screen off.",
@@ -15672,6 +15675,7 @@
   ],
   "c868b348e6b2f4b0": "Usuń z kolejki",
   "a8edc9a3b31cf829": "Usuń z kolejki?",
+  "77fcdcbb424ead8d": "Wybudź i sprawdź ponownie",
   "a45f162134891f94": "Aktualizacje floty",
   "96f42d1641662f89": "Aktualizowanie floty",
   "6f75045b462066b6": "Aktualizacja floty nie powiodła się",
@@ -15804,14 +15808,5 @@
     ]
   ],
   "bd552766bcbbe3b3": "Aplikacja desktopowa",
-  "eaf3beb8101eccd9": "Nic nie wybrano",
-  "f9b2b1de6e5fba04": "Dozwolone",
-  "ed62eb3481826002": "Sprawdź pamięć telefonu",
-  "2f194528798cac39": "Utwórz, odczytaj i usuń plik tymczasowy w folderze Pobrane z poziomu Ubuntu.",
-  "099281b1d1f7df4e": "Ubuntu może odczytywać i zapisywać pliki w folderze Pobrane. Repozytoria Git przechowuj w katalogu domowym Ubuntu.",
-  "f38c2d0e762b83dd": ["Przywróć T3 Code ", ["version"]],
-  "6fffc58a5188e344": "Poprzedni serwer uruchomi się tylko wtedy, gdy może odczytać bieżącą bazę danych.",
-  "81a1535c584a3d97": "Nie udało się wysłać ostatniego powiadomienia",
-  "129734a82ecd5bb4": ["Odnów połączenie push dla ", ["machine"]],
-  "77fcdcbb424ead8d": "Wybudź i sprawdź ponownie"
+  "eaf3beb8101eccd9": "Nic nie wybrano"
 }

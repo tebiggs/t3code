@@ -13659,6 +13659,8 @@
     ["host"],
     ", donc ses conversations n’envoient pas de notifications."
   ],
+  "81a1535c584a3d97": "Échec de la dernière notification",
+  "129734a82ecd5bb4": ["Renouveler le lien de notifications pour ", ["machine"]],
   "0b2f6ebd6d5db070": "Hôte push",
   "83d9085f7b04b2db": "L’environnement démarré avec une clé FCM envoie les notifications de ce téléphone. Les autres le joignent via un lien vers lui dans Paramètres → Environnements → Environnements associés ; les liens durent 30 jours.",
   "26bd0b533af035b3": "Aucun hôte push",
@@ -13673,6 +13675,7 @@
   "edc85da1259a16f5": "Le garder actif",
   "0f4af0ed10299a6d": "Tant que le serveur tourne, T3 Code affiche une notification et garde le téléphone éveillé. Android peut arrêter les agents quand beaucoup de processus tournent ; le réglage des processus enfants lève cette limite.",
   "9b90ad9edea22290": "Stockage du téléphone",
+  "39860daf28756df0": ["Autorisé. Les agents peuvent accéder à ", ["path"], "."],
   "9b2c04cf2be06cfe": "Non autorisé. Les agents ne peuvent pas accéder à vos fichiers.",
   "1c2ca73ffc9e0cbf": "Utilisation de la batterie",
   "d46d503792c53e8e": "Réglez T3 Code sur « Sans restriction » si le serveur s’arrête quand l’écran est éteint.",
@@ -14635,6 +14638,7 @@
   ],
   "c868b348e6b2f4b0": "Retirer de la file d’attente",
   "a8edc9a3b31cf829": "Retirer de la file d’attente ?",
+  "77fcdcbb424ead8d": "Réveiller et revérifier",
   "a45f162134891f94": "Mises à jour de la flotte",
   "96f42d1641662f89": "Mise à jour de la flotte",
   "6f75045b462066b6": "Échec de la mise à jour de la flotte",
@@ -14749,14 +14753,5 @@
     ]
   ],
   "bd552766bcbbe3b3": "App de bureau",
-  "eaf3beb8101eccd9": "Aucune sélection",
-  "f9b2b1de6e5fba04": "Autorisé",
-  "ed62eb3481826002": "Tester le stockage du téléphone",
-  "2f194528798cac39": "Créer, lire et supprimer un fichier temporaire dans Téléchargements depuis Ubuntu.",
-  "099281b1d1f7df4e": "Ubuntu peut lire et écrire des fichiers dans Téléchargements. Conservez vos dépôts Git dans votre dossier personnel Ubuntu.",
-  "f38c2d0e762b83dd": ["Restaurer T3 Code ", ["version"]],
-  "6fffc58a5188e344": "Le serveur précédent ne démarre que s’il peut lire la base de données actuelle.",
-  "81a1535c584a3d97": "Échec de la dernière notification",
-  "129734a82ecd5bb4": ["Renouveler le lien de notifications pour ", ["machine"]],
-  "77fcdcbb424ead8d": "Réveiller et revérifier"
+  "eaf3beb8101eccd9": "Aucune sélection"
 }

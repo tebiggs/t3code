@@ -45,7 +45,6 @@ export interface DeviceRuntimeInspection {
   readonly claudeSignedIn: boolean;
   readonly claudePlan: string | null;
   readonly t3Version: string | null;
-  readonly previousVersion: string | null;
 }
 
 export type AgentAccessPolicy = "ask" | "allow" | "deny";
@@ -76,9 +75,6 @@ declare class T3DeviceRuntimeModule extends NativeModule<DeviceRuntimeEvents> {
   openNotificationAccessSettings(): void;
   openDeveloperSettings(): void;
   update(): Promise<void>;
-  checkStorage(): Promise<void>;
-  confirmServer(version: string): Promise<void>;
-  restoreServer(): Promise<void>;
   cancelJob(): void;
   getJobLog(): ReadonlyArray<string>;
   inspect(): Promise<Readonly<Record<string, string>>>;
@@ -120,7 +116,6 @@ export function parseDeviceInspection(
     claudeSignedIn: values.claude_signed_in === "true",
     claudePlan: nonEmpty(values.claude_plan),
     t3Version: nonEmpty(values.t3_version),
-    previousVersion: nonEmpty(values.previous_version),
   };
 }
 
@@ -167,10 +162,5 @@ export const deviceServer = {
   pairingUrl: () => requireDeviceRuntime().pair(AuthAdministrativeClientScopes),
   /** Installs the newest server build and Claude Code. */
   update: () => requireDeviceRuntime().update(),
-  restore: () => requireDeviceRuntime().restoreServer(),
-  // Cleanup can wait for the next connection. The server already answered successfully.
-  async confirm(version: string | null) {
-    if (version) await deviceRuntime?.confirmServer(version).catch(() => undefined);
-  },
   logTail: () => requireDeviceRuntime().serverLog(15),
 };

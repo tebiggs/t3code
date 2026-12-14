@@ -90,13 +90,8 @@ function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message.length > 0 ? error.message : fallback;
 }
 
-interface PhoneServerIdentity {
-  readonly environmentId: EnvironmentId;
-  readonly version: string | null;
-}
-
-/** Only a server reporting the staged version may retire an older working build. */
-async function readPhoneServerIdentity(port: number): Promise<PhoneServerIdentity | null> {
+/** The environment a T3 server on this port reports, or null when nothing answers. */
+export async function readPhoneServerEnvironmentId(port: number): Promise<EnvironmentId | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), SERVER_PROBE_TIMEOUT_MS);
   try {
@@ -106,14 +101,7 @@ async function readPhoneServerIdentity(port: number): Promise<PhoneServerIdentit
     if (!response.ok) return null;
     const body: unknown = await response.json();
     if (typeof body !== "object" || body === null || !("environmentId" in body)) return null;
-    if (typeof body.environmentId !== "string") return null;
-    return {
-      environmentId: EnvironmentId.make(body.environmentId),
-      version:
-        "serverVersion" in body && typeof body.serverVersion === "string"
-          ? body.serverVersion
-          : null,
-    };
+    return typeof body.environmentId === "string" ? EnvironmentId.make(body.environmentId) : null;
   } catch {
     return null;
   } finally {
@@ -121,16 +109,16 @@ async function readPhoneServerIdentity(port: number): Promise<PhoneServerIdentit
   }
 }
 
-async function waitForServer(port: number, deadline: number): Promise<PhoneServerIdentity | null> {
+async function waitForServer(port: number, deadline: number): Promise<EnvironmentId | null> {
   while (Date.now() < deadline) {
-    const identity = await readPhoneServerIdentity(port);
-    if (identity !== null) return identity;
+    const environmentId = await readPhoneServerEnvironmentId(port);
+    if (environmentId !== null) return environmentId;
     await new Promise((resolve) => setTimeout(resolve, SERVER_POLL_INTERVAL_MS));
   }
   return null;
 }
 
-let pendingStart: Promise<PhoneServerIdentity> | null = null;
+let pendingStart: Promise<EnvironmentId> | null = null;
 // While an update restarts the server, another start would race it.
 let updating = false;
 
@@ -142,25 +130,22 @@ export async function stopPhoneServerWhenSettled(): Promise<void> {
 
 /**
  * Starts the server in the background unless it already answers, and resolves with its
- * environment id and version. Callers share one start in flight, so Connect, the Home chip and
+ * environment id. Callers share one start in flight, so Connect, the Home chip and
  * auto-start never launch two servers. `stillWanted` is checked just before launching.
  */
-function startPhoneServer(
+export function startPhoneServer(
   port: number,
   stillWanted: () => boolean = () => true,
-): Promise<PhoneServerIdentity> {
+): Promise<EnvironmentId> {
   pendingStart ??= launchPhoneServer(port, stillWanted).finally(() => {
     pendingStart = null;
   });
   return pendingStart;
 }
 
-async function launchPhoneServer(
-  port: number,
-  stillWanted: () => boolean,
-): Promise<PhoneServerIdentity> {
+async function launchPhoneServer(port: number, stillWanted: () => boolean): Promise<EnvironmentId> {
   const deadline = Date.now() + SERVER_START_TIMEOUT_MS;
-  const running = await readPhoneServerIdentity(port);
+  const running = await readPhoneServerEnvironmentId(port);
   if (running !== null) return running;
   if (!stillWanted()) throw new Error(m(msg("Starting T3 Code was cancelled.")));
   deviceServer.launch(port);
@@ -186,7 +171,7 @@ async function launchPhoneServer(
 export async function connectPhoneServer(port: number): Promise<EnvironmentId> {
   if (updating)
     throw new Error(m(msg("T3 Code is restarting after an update. Try again in a moment.")));
-  const { environmentId, version } = await startPhoneServer(port);
+  const environmentId = await startPhoneServer(port);
   const pairingUrl = await deviceServer.pairingUrl();
   const connected = await runAtomCommand(
     appAtomRegistry,
@@ -195,7 +180,6 @@ export async function connectPhoneServer(port: number): Promise<EnvironmentId> {
     { reportFailure: false },
   );
   if (AsyncResult.isFailure(connected)) throw squashAtomCommandFailure(connected);
-  await deviceServer.confirm(version);
   const previous = appAtomRegistry.get(phoneServerSettingsAtom);
   setPhoneServerSettings({
     environmentId,
@@ -218,7 +202,7 @@ export async function startAndReconnectPhoneServer(
   appAtomRegistry.set(phoneServerRuntimeAtom, { starting: true, error: null });
   try {
     const started = await startPhoneServer(settings.port, stillWanted);
-    if (started.environmentId !== settings.environmentId) {
+    if (started !== settings.environmentId) {
       throw new Error(
         m(
           msg(
@@ -228,7 +212,6 @@ export async function startAndReconnectPhoneServer(
       );
     }
     reconnect(settings.environmentId);
-    await deviceServer.confirm(started.version);
     appAtomRegistry.set(phoneServerRuntimeAtom, IDLE_RUNTIME);
     return true;
   } catch (error) {
@@ -247,26 +230,17 @@ function reconnect(environmentId: EnvironmentId) {
 }
 
 /** Installs the newest server build and Claude Code, then restarts the server on them. */
-export async function updatePhoneServer(
-  settings: PhoneServerSettings,
-  action: "update" | "restore" = "update",
-): Promise<void> {
+export async function updatePhoneServer(settings: PhoneServerSettings): Promise<void> {
   if (updating) return;
   updating = true;
   try {
-    if (action === "restore") {
-      await pendingStart?.catch(() => undefined);
-      await deviceServer.restore();
-    } else {
-      await deviceServer.update();
-      await stopPhoneServerWhenSettled();
-    }
+    await deviceServer.update();
+    await stopPhoneServerWhenSettled();
     const started = await startPhoneServer(settings.port);
-    if (started.environmentId !== settings.environmentId) {
+    if (started !== settings.environmentId) {
       throw new Error(m(msg("A different T3 Code server is answering on this phone.")));
     }
     reconnect(settings.environmentId);
-    await deviceServer.confirm(started.version);
   } finally {
     updating = false;
   }
