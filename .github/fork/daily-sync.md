@@ -44,8 +44,8 @@ can lift that, from the banner on https://github.com/tebiggs/t3code/actions.
 Report it, leave the PR open and carry on.
 
 Wait for this sync's checks before starting the release. At 11:30 UTC the
-workflow starts a fallback build of main if no full run started today and
-that commit has no full run.
+workflow starts a fallback build of main if main's current commit has no full
+run.
 
 While checks are still running, call `watch_pull_request` and end the turn. When
 it wakes you, merge, call `unwatch_pull_request`, and carry on from the step you
