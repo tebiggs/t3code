@@ -267,6 +267,7 @@ import {
   deriveThreadWorkLogSizing,
   type LayoutVariant,
 } from "../../lib/layout";
+import { androidDriveLinkUrl, tryOpenWebLink } from "../../lib/openExternalUrl";
 import { uuidv4 } from "../../lib/uuid";
 import { resolveNativeMarkdownTypography } from "../../lib/appearancePreferences";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
@@ -3879,6 +3880,11 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     const workflowRun = parseWorkflowRunHref(href);
     if (workflowRun) {
       navigation.navigate("WorkflowRun", workflowRun);
+      return;
+    }
+    const drive = !imageEmbed && androidDriveLinkUrl(normalizeNativeMarkdownUrl(href));
+    if (drive) {
+      void tryOpenWebLink(drive, "markdown-link");
       return;
     }
     const media = resolveMarkdownMediaPreview(href, {
