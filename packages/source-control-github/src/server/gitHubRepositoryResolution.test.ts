@@ -15,6 +15,29 @@ describe("selectGitHubBaseRepository", () => {
   const select = (input: { remotes: string; resolved?: string }) =>
     selectGitHubBaseRepository({ resolved: "", host: "github.com", ...input });
 
+  it("honors the GitHub default when a fork also has a remote on another host", () => {
+    const mixed = remotes(
+      ["nas", "ssh://dev@192.0.2.1/home/dev/work/web"],
+      ["origin", "https://github.com/me/web.git"],
+      ["upstream", "https://github.com/acme/web.git"],
+    );
+    const resolve = (resolved: string) =>
+      resolveGitHubRepository({
+        remotes: mixed,
+        resolved,
+        hostHint: undefined,
+        defaultHost: "github.com",
+      }).locator;
+    const origin = "remote.origin.gh-resolved base";
+    const upstream = { host: "github.com", owner: "acme", name: "web" };
+    assert.deepStrictEqual(resolve(origin), { host: "github.com", owner: "me", name: "web" });
+    assert.deepStrictEqual(resolve(""), upstream);
+    assert.deepStrictEqual(resolve("remote.nas.gh-resolved base"), upstream);
+    assert.isNull(
+      select({ remotes: mixed, resolved: `${origin}\nremote.upstream.gh-resolved base` }),
+    );
+  });
+
   it("picks the repository gh reads without a prompt", () => {
     assert.deepStrictEqual(select({ remotes: remotes(["fork", "git@github.com:me/web.git"]) }), {
       owner: "me",
