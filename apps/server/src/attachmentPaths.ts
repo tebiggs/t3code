@@ -1,5 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- pure synchronous path containment helpers with no Effect context to yield Path from
 import * as NodePath from "node:path";
+import { isVideoAttachmentFileName } from "@t3tools/contracts";
 
 export function hasVersionedText(extension: string) {
   return (
@@ -96,8 +97,41 @@ export function extractedTextPath(path: string) {
   return textSidecars(path)[0];
 }
 
+export const VIDEO_CONTEXT_MAX_FRAMES = 30;
+const VIDEO_CONTEXT_MAX_SHEETS = 8;
+
+export function videoContextPath(path: string) {
+  return `${path}-v1.txt`;
+}
+
+export function videoFramePath(path: string, index: number) {
+  return `${path}.frame-${String(index).padStart(2, "0")}.jpg`;
+}
+
+export function videoSheetPath(path: string, index: number) {
+  return `${path}.sheet-${index}.jpg`;
+}
+
+/** Fixed names, so cleanup never has to read the attachments directory. */
+export function videoContextImagePaths(path: string) {
+  return [
+    ...Array.from({ length: VIDEO_CONTEXT_MAX_FRAMES }, (_, index) =>
+      videoFramePath(path, index + 1),
+    ),
+    ...Array.from({ length: VIDEO_CONTEXT_MAX_SHEETS }, (_, index) =>
+      videoSheetPath(path, index + 1),
+    ),
+  ];
+}
+
 export function attachmentStoragePaths(path: string) {
-  return [path, ...textSidecars(path)];
+  return [
+    path,
+    ...textSidecars(path),
+    ...(isVideoAttachmentFileName(path)
+      ? [videoContextPath(path), ...videoContextImagePaths(path)]
+      : []),
+  ];
 }
 
 export function normalizeAttachmentRelativePath(rawRelativePath: string): string | null {

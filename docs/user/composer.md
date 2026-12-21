@@ -34,6 +34,12 @@ composer, the notification, or your phone's own screen sharing indicator; the vi
 attached to the thread where you started, even if you have moved on. A recording stops on
 its own when it reaches the environment's file size limit.
 
+When you send a video (MP4, MOV, M4V, WebM, or MKV), the agent also gets still frames from it
+and a transcript of its audio, so you can speak your request instead of typing it. This needs
+ffmpeg installed on the machine running the T3 Code server, and a speech model downloaded there
+in **Settings → Voice** for the transcript. The audio is transcribed on that machine and never
+sent to a cloud provider. Without ffmpeg, the agent gets only the video file.
+
 In the desktop app, when the thread's environment runs on this computer, drag a
 folder onto the composer or choose **Folder…** from the attach button to add its
 path. Nothing is uploaded, so there is no size limit; the agent reads the folder

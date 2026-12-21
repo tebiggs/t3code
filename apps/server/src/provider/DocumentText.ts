@@ -10,11 +10,12 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import type { ChatAttachment } from "@t3tools/contracts";
+import { type ChatAttachment, isVideoAttachmentFileName } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import { extractedTextPath, hasVersionedText } from "../attachmentPaths.ts";
+import { extractedTextPath, hasVersionedText, videoContextPath } from "../attachmentPaths.ts";
 import { attachmentFileExtension, resolveAttachmentPath } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
+import * as VideoContext from "./VideoContext.ts";
 
 const extensions = new Set(["docx", "xlsx", "pptx", "odt", "ods", "odp", "rtf", "epub", "ipynb"]);
 
@@ -32,9 +33,10 @@ class DocumentTextError extends Schema.TaggedError<DocumentTextError>()("Documen
 export const resolveExtractedTextPath = Effect.fn("DocumentText.resolveExtractedTextPath")(
   function* (path: string) {
     const extension = path.split(".").at(-1)?.toLowerCase();
-    if (!extension || !extensions.has(extension)) return;
+    const video = isVideoAttachmentFileName(path);
+    if (!video && (!extension || !extensions.has(extension))) return;
     const fs = yield* FileSystem.FileSystem;
-    const sidecar = extractedTextPath(path);
+    const sidecar = video ? videoContextPath(path) : extractedTextPath(path);
     return yield* fs.exists(sidecar).pipe(
       Effect.map((exists) => (exists ? sidecar : undefined)),
       Effect.orElseSucceed(() => undefined),
@@ -55,22 +57,34 @@ export const makeAttachmentTextPreparer = Effect.fn("DocumentText.makeAttachment
       config: Effect.serviceOption(ServerConfig.ServerConfig),
       documents: Effect.serviceOption(DocumentText),
     }).pipe(Effect.map(Option.all));
+    const videos = yield* Effect.serviceOption(VideoContext.VideoContext);
     return (attachments: readonly ChatAttachment[]) => {
       if (Option.isNone(storage)) return Effect.void;
       const { config, documents } = storage.value;
-      return Effect.forEach(
-        attachments,
-        (attachment) => {
-          if (
-            attachment.type !== "file" ||
-            !hasVersionedText(attachmentFileExtension(attachment.name))
-          ) {
-            return Effect.void;
-          }
-          const path = resolveAttachmentPath({ attachmentsDir: config.attachmentsDir, attachment });
-          return path ? documents.ensure(path) : Effect.void;
-        },
+      const paths = attachments.flatMap((attachment) => {
+        if (attachment.type !== "file") return [];
+        const video = isVideoAttachmentFileName(attachment.name);
+        if (!video && !hasVersionedText(attachmentFileExtension(attachment.name))) return [];
+        const path = resolveAttachmentPath({ attachmentsDir: config.attachmentsDir, attachment });
+        return path ? [{ path, video }] : [];
+      });
+      const prepareDocuments = Effect.forEach(
+        paths.filter(({ video }) => !video),
+        ({ path }) => documents.ensure(path),
         { discard: true },
+      );
+      const videoPaths = paths.filter(({ video }) => video);
+      if (Option.isNone(videos) || videoPaths.length === 0) return prepareDocuments;
+      return prepareDocuments.pipe(
+        Effect.andThen(
+          Effect.forEach(videoPaths, ({ path }) => videos.value.ensure(path), {
+            discard: true,
+          }).pipe(
+            // One deadline for the message: another thread's video can hold the extraction lock.
+            Effect.timeoutOption(VideoContext.VIDEO_PREPARE_BUDGET),
+          ),
+        ),
+        Effect.asVoid,
       );
     };
   },
