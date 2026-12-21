@@ -17,11 +17,11 @@ import { Text, View } from "nitro-ui-renderer";
 
 import { useMessages } from "../../i18n/messages.ts";
 import { ActivityIndicator } from "../../ui/ActivityIndicator.tsx";
+import { useBottomInset } from "../../ui/bottomInsets.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
-import { useSafeArea } from "../../ui/safeArea.ts";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import {
@@ -109,7 +109,7 @@ function FleetUpdatePlanView(props: {
 }) {
   const theme = useTheme();
   const m = useMessages();
-  const insets = useSafeArea("bottom");
+  const bottomInset = useBottomInset();
   const [skippedExpanded, setSkippedExpanded] = useState(false);
   const { plan, checking, machineCount } = props;
   const { updatingRows, skippedRows, targetVersions, providerUpdateCount, runningThreads } = plan;
@@ -303,7 +303,7 @@ function FleetUpdatePlanView(props: {
           paddingLeft: 20,
           paddingRight: 20,
           paddingTop: 12,
-          paddingBottom: Math.max(insets.bottom, 16),
+          paddingBottom: Math.max(bottomInset, 16),
         }}
         style={{ background: theme.screen }}
       >
@@ -393,7 +393,7 @@ function FleetUpdateProgressView(props: {
 }) {
   const theme = useTheme();
   const m = useMessages();
-  const insets = useSafeArea("bottom");
+  const bottomInset = useBottomInset();
   const { run } = props;
   const views = useFleetRunMachineViews(run);
   const active = isFleetUpdateRunActive(run);
@@ -547,7 +547,7 @@ function FleetUpdateProgressView(props: {
           paddingLeft: 20,
           paddingRight: 20,
           paddingTop: 12,
-          paddingBottom: Math.max(insets.bottom, 16),
+          paddingBottom: Math.max(bottomInset, 16),
         }}
         style={{ background: theme.screen }}
       >

@@ -81,6 +81,22 @@ it.effect("gives up on a stalled lookup after 15 seconds", () =>
   }),
 );
 
+it.effect("retries a failed lookup instead of caching the failure", () =>
+  Effect.gen(function* () {
+    let calls = 0;
+    const { service, urls } = yield* makeService(() => {
+      calls += 1;
+      return calls === 1
+        ? new Response("rate limited", { status: 403 })
+        : Response.json([{ tag_name: `v${version}` }]);
+    });
+    const first = yield* service.get({ spec: "nightly" }).pipe(Effect.result);
+    expect(Result.isFailure(first)).toBe(true);
+    expect(yield* service.get({ spec: "nightly" })).toEqual({ version });
+    expect(urls).toHaveLength(2);
+  }),
+);
+
 it.effect.each(["--registry=https://example.com", "../other", "other-package@latest", "*", ""])(
   "rejects invalid release specs before any request: %s",
   (spec) =>

@@ -26,6 +26,7 @@ const RECORD_SCREEN_MENU_ACTION: MenuAction = {
   title: msg("Record Screen"),
   image: "record.circle",
 };
+const SECRET_MENU_ACTION: MenuAction = { id: "secret", title: msg("Add Secret"), image: "lock" };
 
 export function ComposerAttachmentButton(props: {
   readonly disabled?: boolean;
@@ -36,6 +37,8 @@ export function ComposerAttachmentButton(props: {
   readonly onPickFiles?: () => Promise<void>;
   /** Thread composers only: records the screen into this draft. */
   readonly onRecordScreen?: () => Promise<void>;
+  /** Present when the environment can keep a key out of chat. */
+  readonly onAddSecret?: () => void;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -78,6 +81,7 @@ export function ComposerAttachmentButton(props: {
           },
         ]
       : []),
+    ...(props.onAddSecret ? [SECRET_MENU_ACTION] : []),
   ];
 
   if (props.onRecordScreen && screenRecording.recording) {
@@ -129,6 +133,8 @@ export function ComposerAttachmentButton(props: {
               void props.onPickFiles?.();
             } else if (nativeEvent.event === "record-screen") {
               void props.onRecordScreen?.();
+            } else if (nativeEvent.event === "secret") {
+              props.onAddSecret?.();
             }
           }}
         >
