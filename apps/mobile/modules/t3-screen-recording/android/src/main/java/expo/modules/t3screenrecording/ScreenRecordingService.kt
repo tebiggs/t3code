@@ -29,13 +29,11 @@ private const val NOTIFICATION_ID = 3774
 internal const val STOPPED_NOTIFICATION_ID = 3775
 
 private class Session(
-  val token: String,
+  val options: StartOptions,
   val file: File,
-  val maxBytes: Long,
   val startedAt: Long,
   val capture: ScreenCapture,
   val overlay: RecordingOverlay?,
-  val stoppedTitle: String,
 )
 
 /** Holds the screen capture in the foreground; Android requires it for MediaProjection and the microphone. */
@@ -93,20 +91,20 @@ class ScreenRecordingService : Service() {
     ScreenRecordings.finish(
       if (usable) {
         mapOf(
-          "token" to current.token,
+          "token" to current.options.token,
           "uri" to Uri.fromFile(current.file).toString(),
           "sizeBytes" to current.file.length().toDouble(),
           "durationMs" to durationMs.toDouble(),
-          "maxBytes" to current.maxBytes.toDouble(),
+          "maxBytes" to current.options.maxBytes,
           "reason" to reason,
           "background" to background,
         )
       } else {
-        mapOf("token" to current.token, "error" to "empty", "background" to background)
+        mapOf("token" to current.options.token, "error" to "empty", "background" to background)
       },
     )
     ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-    if (background) returnToApp(current.stoppedTitle)
+    if (background) returnToApp(current.options.stoppedTitle)
     stopSelf()
   }
 
@@ -167,7 +165,7 @@ class ScreenRecordingService : Service() {
     } else {
       null
     }
-    session = Session(options.token, file, maxBytes, startedAt, capture, overlay, options.stoppedTitle)
+    session = Session(options, file, startedAt, capture, overlay)
   }
 
   private fun serviceTypes(audio: Boolean): Int = when {

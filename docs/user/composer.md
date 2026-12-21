@@ -36,9 +36,9 @@ attached to the thread where you started, even if you have moved on. A recording
 its own when it reaches the environment's file size limit.
 
 The **Screen recording** settings, on the **Chat** page of **Settings**, turn the microphone
-on or off and add a floating Stop button over other apps. Drag the button anywhere, or drop it
-on the X to hide it until the next recording. It needs permission to display over other apps,
-and it appears in the video.
+on or off and add a floating Stop button over other apps. Drag the button to move it along
+either side of the screen, or drop it on the X to hide it until the next recording. It needs
+permission to display over other apps, and it appears in the video.
 
 When a recording ends while you are in another app, T3 Code comes back to the front on the
 thread where you started. Android only allows this if T3 Code may display over other apps;

@@ -36,12 +36,14 @@ export function ScreenRecordingIntroSheet(props: ScreenRecordingIntroSheetProps)
     ).microphone;
 
   const start = async () => {
+    // Closing first: a sheet dismissed while the save runs would otherwise pop the screen under it.
+    if (!navigation.isFocused()) return;
     setStarting(true);
+    navigation.goBack();
     await savePreferences({
       screenRecordingIntroSeen: true,
       screenRecordingMicrophone: microphone,
     });
-    navigation.goBack();
     await recordScreenIntoDraft(props.route.params);
   };
 

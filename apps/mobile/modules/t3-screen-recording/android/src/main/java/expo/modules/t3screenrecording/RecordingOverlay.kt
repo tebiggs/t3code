@@ -123,14 +123,14 @@ internal class RecordingOverlay(
     targetAttached = false
   }
 
-  /** Keeps the pill on screen after a rotation or a fold changes the screen size. */
+  /** Puts the pill back against a side after a rotation or a fold changes the screen size. */
   fun fitScreen() {
     if (!pillAttached) return
     view.post {
       val clamped = clampToScreen(OverlayPoint(params.x, params.y), pillSize(), screenSize())
       params.x = clamped.x
       params.y = clamped.y
-      updatePill()
+      settleAgainstEdge()
     }
   }
 
@@ -179,6 +179,8 @@ internal class RecordingOverlay(
   }
 
   private fun settleAgainstEdge() {
+    settle?.cancel()
+    if (!pillAttached) return
     val screen = screenSize()
     val endX = settledX(params.x, view.width, screen.width, dp(EDGE_MARGIN_DP))
     settle = ValueAnimator.ofInt(params.x, endX).apply {
