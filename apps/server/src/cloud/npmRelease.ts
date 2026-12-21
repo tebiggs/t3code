@@ -12,6 +12,7 @@ import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -53,10 +54,8 @@ function toVersion(spec: string, track: "stable" | "nightly" | null, json: strin
  * so `databaseMigration` stays absent and a track crossing stays blocked. */
 export const make = Effect.fn("NpmRelease.make")(function* () {
   const http = yield* HttpClient.HttpClient;
-  const cache = yield* Cache.make({
-    capacity: 32,
-    timeToLive: Duration.minutes(1),
-    lookup: Effect.fn("NpmRelease.lookup")(function* (spec: string) {
+  const cache = yield* Cache.makeWith(
+    Effect.fn("NpmRelease.lookup")(function* (spec: string) {
       const track = spec === "latest" ? "stable" : spec === "nightly" ? "nightly" : null;
       const unreachable = new ServerNpmReleaseError({
         reason: "GitHub releases could not be reached.",
@@ -76,7 +75,11 @@ export const make = Effect.fn("NpmRelease.make")(function* () {
       const version = yield* toVersion(spec, track, json.value);
       return version === null ? null : { version };
     }),
-  });
+    {
+      capacity: 32,
+      timeToLive: (exit) => (Exit.isSuccess(exit) ? Duration.minutes(1) : Duration.zero),
+    },
+  );
   return NpmRelease.of({
     get: Effect.fn("NpmRelease.get")(function* (input) {
       const { spec } = yield* decodeInput(input).pipe(
