@@ -8,6 +8,7 @@ export type ScreenRecordingState = {
   readonly startedAt: number | null;
 };
 
+/** `background` says the app was not on screen when the recording ended. */
 export type FinishedScreenRecording =
   | {
       readonly token: string;
@@ -16,8 +17,9 @@ export type FinishedScreenRecording =
       readonly durationMs: number;
       readonly maxBytes: number;
       readonly reason: "stopped" | "limit" | "system";
+      readonly background: boolean;
     }
-  | { readonly token: string; readonly error: string };
+  | { readonly token: string; readonly error: string; readonly background: boolean };
 
 export type ScreenRecordingStartOptions = {
   readonly token: string;
@@ -25,6 +27,8 @@ export type ScreenRecordingStartOptions = {
   readonly channelName: string;
   readonly title: string;
   readonly stopLabel: string;
+  /** Title of the notification that returns to the app when a recording ends elsewhere. */
+  readonly stoppedTitle: string;
 };
 
 type ScreenRecordingEvents = {

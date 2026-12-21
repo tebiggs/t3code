@@ -17,6 +17,8 @@ class StartOptions : Record {
   @Field var title: String = ""
 
   @Field var stopLabel: String = ""
+
+  @Field var stoppedTitle: String = ""
 }
 
 internal class StartRequest(

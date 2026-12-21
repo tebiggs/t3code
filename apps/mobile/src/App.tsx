@@ -293,7 +293,7 @@ const appServiceDisposers = [
   installThreadOutboxDelivery(),
   installIdleThreadPages(),
   installComposerAttachmentUploads(),
-  installScreenRecording(),
+  installScreenRecording(linkToAppPath),
   startIncomingShareInbox(),
   installAgentNotificationNavigation(linkToAppPath),
   installAppShortcuts(linkToAppPath),

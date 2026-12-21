@@ -1,6 +1,7 @@
 package expo.modules.t3screenrecording
 
 import android.app.Activity
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.media.projection.MediaProjectionConfig
@@ -28,6 +29,10 @@ class T3ScreenRecordingModule : Module() {
 
     OnDestroy {
       if (ScreenRecordings.listener === emitState) ScreenRecordings.listener = null
+    }
+
+    OnActivityEntersForeground {
+      appContext.reactContext?.getSystemService(NotificationManager::class.java)?.cancel(STOPPED_NOTIFICATION_ID)
     }
 
     Function("getState") { ScreenRecordings.state() }

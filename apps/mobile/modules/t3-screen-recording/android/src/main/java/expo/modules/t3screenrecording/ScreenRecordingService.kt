@@ -1,6 +1,7 @@
 package expo.modules.t3screenrecording
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -22,6 +23,7 @@ import java.io.File
 internal const val ACTION_STOP_RECORDING = "expo.modules.t3screenrecording.STOP"
 private const val CHANNEL_ID = "t3-screen-recording"
 private const val NOTIFICATION_ID = 3774
+internal const val STOPPED_NOTIFICATION_ID = 3775
 
 private class Session(
   val token: String,
@@ -29,6 +31,7 @@ private class Session(
   val maxBytes: Long,
   val startedAt: Long,
   val capture: ScreenCapture,
+  val stoppedTitle: String,
 )
 
 /** Holds the screen capture in the foreground; Android requires it for MediaProjection and the microphone. */
@@ -74,6 +77,7 @@ class ScreenRecordingService : Service() {
       return
     }
     session = null
+    val background = !isAppOnScreen()
     val usable = current.capture.finish()
     val durationMs = SystemClock.elapsedRealtime() - current.startedAt
     ScreenRecordings.finish(
@@ -85,13 +89,41 @@ class ScreenRecordingService : Service() {
           "durationMs" to durationMs.toDouble(),
           "maxBytes" to current.maxBytes.toDouble(),
           "reason" to reason,
+          "background" to background,
         )
       } else {
-        mapOf("token" to current.token, "error" to "empty")
+        mapOf("token" to current.token, "error" to "empty", "background" to background)
       },
     )
     ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+    if (background) returnToApp(current.stoppedTitle)
     stopSelf()
+  }
+
+  /** A foreground service alone does not count: only a visible activity makes the process "foreground". */
+  private fun isAppOnScreen(): Boolean {
+    val state = ActivityManager.RunningAppProcessInfo()
+    ActivityManager.getMyMemoryState(state)
+    return state.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+  }
+
+  /**
+   * Brings the app back once a recording ends elsewhere. Android only allows that start when the
+   * app may display over other apps, and blocks it silently otherwise, so a notification to tap
+   * is always posted; the module removes it when the app is on screen again.
+   */
+  private fun returnToApp(title: String) {
+    val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
+    getSystemService(NotificationManager::class.java).notify(
+      STOPPED_NOTIFICATION_ID,
+      NotificationCompat.Builder(this, CHANNEL_ID)
+        .setSmallIcon(R.drawable.t3_screen_recording_notification)
+        .setContentTitle(title)
+        .setAutoCancel(true)
+        .setContentIntent(PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE))
+        .build(),
+    )
+    runCatching { startActivity(launch) }
   }
 
   private fun begin(request: StartRequest) {
@@ -109,7 +141,14 @@ class ScreenRecordingService : Service() {
     val file = File(directory, "$startedAtWall.mp4")
     val maxBytes = options.maxBytes.toLong()
     val capture = ScreenCapture(this, projection, file, audio, maxBytes, ::stop)
-    session = Session(options.token, file, maxBytes, SystemClock.elapsedRealtime(), capture)
+    session = Session(
+      options.token,
+      file,
+      maxBytes,
+      SystemClock.elapsedRealtime(),
+      capture,
+      options.stoppedTitle,
+    )
   }
 
   private fun serviceTypes(audio: Boolean): Int = when {

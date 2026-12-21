@@ -1,3 +1,4 @@
+import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
@@ -18,6 +19,8 @@ import {
   type ScreenRecordingState,
 } from "../../native/screenRecording";
 import { appAtomRegistry } from "../../state/atom-registry";
+import { isNewTaskDraftKey } from "../../state/new-task-draft-key";
+import { draftThreadKey } from "../../state/queued-edit-draft-key";
 import {
   appendComposerDraftAttachments,
   composerDraftsLoadedAtom,
@@ -69,6 +72,7 @@ export async function recordScreenIntoDraft(input: {
         channelName: m(msg("Screen recording")),
         title: m(msg("Recording your screen")),
         stopLabel: m(msg("Stop recording")),
+        stoppedTitle: m(msg("Screen recording stopped")),
       }),
     );
   } catch (error) {
@@ -93,22 +97,27 @@ export async function stopScreenRecording(): Promise<void> {
   await screenRecorder?.stop();
 }
 
-/** Registers once at app start and picks up a recording that finished while JS was reloading. */
-export function installScreenRecording(): () => void {
+/**
+ * Registers once at app start and picks up a recording that finished while JS was reloading.
+ * `navigate` opens the recording's thread when it ended outside the app, which Android then reopens.
+ */
+export function installScreenRecording(navigate: (href: string) => void): () => void {
   const native = screenRecorder;
   if (!native) return () => {};
   const subscription = native.addListener("onStateChange", (state) => {
     sync(state);
-    void collectFinishedRecording();
+    void collectFinishedRecording(navigate);
   });
   sync(native.getState());
-  void collectFinishedRecording();
+  void collectFinishedRecording(navigate);
   return () => subscription.remove();
 }
 
-async function collectFinishedRecording() {
+async function collectFinishedRecording(navigate: (href: string) => void) {
   const finished = screenRecorder?.takeFinishedRecording();
   if (!finished) return;
+  const href = finished.background ? threadHref(finished.token) : null;
+  if (href) navigate(href);
   const m = await getMessages();
   if ("error" in finished) {
     Dialog.alert(
@@ -157,6 +166,14 @@ async function attachRecording(finished: Extract<FinishedScreenRecording, { uri:
       m(msg("The recording reached the attachment size limit. What was recorded is attached.")),
     );
   }
+}
+
+/** A new task draft has no thread yet; the app then reopens on whichever screen it was showing. */
+function threadHref(draftKey: string): string | null {
+  if (isNewTaskDraftKey(draftKey)) return null;
+  const thread = parseScopedThreadKey(draftThreadKey(draftKey));
+  if (!thread) return null;
+  return `/threads/${encodeURIComponent(thread.environmentId)}/${encodeURIComponent(thread.threadId)}`;
 }
 
 function whenComposerDraftsLoaded(): Promise<void> {
