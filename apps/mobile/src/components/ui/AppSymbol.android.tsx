@@ -1,4 +1,4 @@
-import type { Icon } from "@tabler/icons-react-native/types";
+import type { Icon, IconProps } from "@tabler/icons-react-native/types";
 /* Package-root imports eagerly register the entire Tabler icon set in Metro. */
 import IconAdjustmentsHorizontal from "@tabler/icons-react-native/IconAdjustmentsHorizontal";
 import IconAlarm from "@tabler/icons-react-native/IconAlarm";
@@ -119,7 +119,6 @@ import IconPlayerPauseFilled from "@tabler/icons-react-native/IconPlayerPauseFil
 import IconPlayerPlay from "@tabler/icons-react-native/IconPlayerPlay";
 import IconPlayerPlayFilled from "@tabler/icons-react-native/IconPlayerPlayFilled";
 import IconPlayerStopFilled from "@tabler/icons-react-native/IconPlayerStopFilled";
-import IconPlayerRecord from "@tabler/icons-react-native/IconPlayerRecord";
 import IconPlayerRecordFilled from "@tabler/icons-react-native/IconPlayerRecordFilled";
 import IconWaveSine from "@tabler/icons-react-native/IconWaveSine";
 import IconVolume from "@tabler/icons-react-native/IconVolume";
@@ -161,8 +160,23 @@ import IconWifiOff from "@tabler/icons-react-native/IconWifiOff";
 import IconWorld from "@tabler/icons-react-native/IconWorld";
 import IconX from "@tabler/icons-react-native/IconX";
 import type { AndroidSymbol, SFSymbol, SymbolViewProps } from "expo-symbols";
+import { forwardRef } from "react";
 import { StyleSheet, View } from "react-native";
+import Svg, { Circle } from "react-native-svg";
 import { withUniwind } from "uniwind";
+
+// The record glyph, a ring around a solid dot. Tabler has none: the dot in its "circle-dot" is a speck.
+const IconRecordCircle: Icon = forwardRef<Svg, IconProps>(function IconRecordCircle(
+  { color = "currentColor", size = 24, strokeWidth = 2, ...rest },
+  ref,
+) {
+  return (
+    <Svg ref={ref} width={size} height={size} viewBox="0 0 24 24" fill="none" {...rest}>
+      <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={strokeWidth} />
+      <Circle cx={12} cy={12} r={4.5} fill={color} />
+    </Svg>
+  );
+});
 
 const ANDROID_ICON_BY_SF_SYMBOL = {
   plusminus: IconPlusMinus,
@@ -306,7 +320,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   "star.fill": IconStarFilled,
   "sun.max": IconSun,
   "stop.fill": IconPlayerStopFilled,
-  "record.circle": IconPlayerRecord,
+  "record.circle": IconRecordCircle,
   "record.circle.fill": IconPlayerRecordFilled,
   "speaker.wave.2": IconVolume,
   waveform: IconWaveSine,

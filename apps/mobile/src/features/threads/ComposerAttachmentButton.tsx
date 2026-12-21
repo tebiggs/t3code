@@ -3,6 +3,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { msg, useGT, useMessages } from "gt-react-native";
 import type { ReactNode } from "react";
 import { Platform, Pressable } from "react-native";
+import { useResolveClassNames } from "uniwind";
 
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -41,6 +42,7 @@ export function ComposerAttachmentButton(props: {
   const { scale } = useAndroidControlSizing();
   const { camera, captureMedia } = useComposerCamera();
   const screenRecording = useAtomValue(screenRecordingAtom);
+  const { color: recordColor } = useResolveClassNames("text-danger-foreground");
   const label = props.children ? gt`Add image` : gt`Add attachment`;
   const button = props.children ?? (
     <Pressable
@@ -68,7 +70,14 @@ export function ComposerAttachmentButton(props: {
   const actions = [
     ...MEDIA_MENU_ACTIONS,
     ...(props.supportsFiles && props.onPickFiles ? [FILES_MENU_ACTION] : []),
-    ...(canRecordScreen ? [RECORD_SCREEN_MENU_ACTION] : []),
+    ...(canRecordScreen
+      ? [
+          {
+            ...RECORD_SCREEN_MENU_ACTION,
+            ...(typeof recordColor === "string" ? { imageColor: recordColor } : {}),
+          },
+        ]
+      : []),
   ];
 
   if (props.onRecordScreen && screenRecording.recording) {
