@@ -117,7 +117,12 @@ async function collectFinishedRecording(navigate: (href: string) => void) {
   const finished = screenRecorder?.takeFinishedRecording();
   if (!finished) return;
   const href = finished.background ? threadHref(finished.token) : null;
-  if (href) navigate(href);
+  try {
+    if (href) navigate(href);
+  } catch (error) {
+    // The recording is already taken from native: a failed navigation must not drop it.
+    console.warn("[screen-recording] could not open the recording's thread", error);
+  }
   const m = await getMessages();
   if ("error" in finished) {
     Dialog.alert(

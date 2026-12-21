@@ -34,9 +34,9 @@ composer, the notification, or your phone's own screen sharing indicator; the vi
 attached to the thread where you started, even if you have moved on. A recording stops on
 its own when it reaches the environment's file size limit.
 
-When a recording ends while you are in another app, T3 Code reopens on that thread. Android
-only allows this if T3 Code may display over other apps; otherwise tap the **Screen recording
-stopped** notification to return.
+When a recording ends while you are in another app, T3 Code comes back to the front on the
+thread where you started. Android only allows this if T3 Code may display over other apps;
+otherwise tap the **Screen recording stopped** notification to return.
 
 When you send a video (MP4, MOV, M4V, WebM, or MKV), the agent also gets still frames from it
 and a transcript of its audio, so you can speak your request instead of typing it. This needs

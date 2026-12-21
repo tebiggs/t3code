@@ -27,7 +27,7 @@ export type ScreenRecordingStartOptions = {
   readonly channelName: string;
   readonly title: string;
   readonly stopLabel: string;
-  /** Title of the notification that returns to the app when a recording ends elsewhere. */
+  /** Title and channel name of the notification shown when a recording ends outside the app. */
   readonly stoppedTitle: string;
 };
 

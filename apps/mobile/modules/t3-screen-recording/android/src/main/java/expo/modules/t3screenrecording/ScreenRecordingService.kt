@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -22,6 +23,7 @@ import java.io.File
 
 internal const val ACTION_STOP_RECORDING = "expo.modules.t3screenrecording.STOP"
 private const val CHANNEL_ID = "t3-screen-recording"
+private const val STOPPED_CHANNEL_ID = "t3-screen-recording-stopped"
 private const val NOTIFICATION_ID = 3774
 internal const val STOPPED_NOTIFICATION_ID = 3775
 
@@ -109,21 +111,28 @@ class ScreenRecordingService : Service() {
 
   /**
    * Brings the app back once a recording ends elsewhere. Android only allows that start when the
-   * app may display over other apps, and blocks it silently otherwise, so a notification to tap
-   * is always posted; the module removes it when the app is on screen again.
+   * app may display over other apps and blocks it silently otherwise. The notification is then
+   * the way back, so it alerts; when the app opens itself it stays quiet and the module removes it.
    */
   private fun returnToApp(title: String) {
     val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
-    getSystemService(NotificationManager::class.java).notify(
+    val opensItself = Settings.canDrawOverlays(this)
+    val notifications = getSystemService(NotificationManager::class.java)
+    if (!opensItself && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      notifications.createNotificationChannel(
+        NotificationChannel(STOPPED_CHANNEL_ID, title, NotificationManager.IMPORTANCE_HIGH),
+      )
+    }
+    notifications.notify(
       STOPPED_NOTIFICATION_ID,
-      NotificationCompat.Builder(this, CHANNEL_ID)
+      NotificationCompat.Builder(this, if (opensItself) CHANNEL_ID else STOPPED_CHANNEL_ID)
         .setSmallIcon(R.drawable.t3_screen_recording_notification)
         .setContentTitle(title)
         .setAutoCancel(true)
         .setContentIntent(PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE))
         .build(),
     )
-    runCatching { startActivity(launch) }
+    if (opensItself) runCatching { startActivity(launch) }
   }
 
   private fun begin(request: StartRequest) {
