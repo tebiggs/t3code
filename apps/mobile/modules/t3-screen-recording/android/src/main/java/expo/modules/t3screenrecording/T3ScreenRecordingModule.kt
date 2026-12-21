@@ -5,9 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
@@ -30,15 +28,6 @@ class T3ScreenRecordingModule : Module() {
 
     OnDestroy {
       if (ScreenRecordings.listener === emitState) ScreenRecordings.listener = null
-    }
-
-    Function("canDrawOverlays") { Settings.canDrawOverlays(requireContext()) }
-
-    Function("openOverlaySettings") {
-      val context = requireContext()
-      val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      (appContext.currentActivity ?: context).startActivity(intent)
     }
 
     Function("getState") { ScreenRecordings.state() }

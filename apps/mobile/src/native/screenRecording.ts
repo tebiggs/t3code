@@ -32,8 +32,6 @@ type ScreenRecordingEvents = {
 };
 
 declare class T3ScreenRecordingModule extends NativeModule<ScreenRecordingEvents> {
-  canDrawOverlays(): boolean;
-  openOverlaySettings(): void;
   getState(): ScreenRecordingState;
   /** Resolves once recording has started; rejects with code `cancelled` when consent is declined. */
   start(options: ScreenRecordingStartOptions): Promise<ScreenRecordingState>;

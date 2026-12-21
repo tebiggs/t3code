@@ -14,7 +14,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
-import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -30,7 +29,6 @@ private class Session(
   val maxBytes: Long,
   val startedAt: Long,
   val capture: ScreenCapture,
-  val overlay: RecordingOverlay?,
 )
 
 /** Holds the screen capture in the foreground; Android requires it for MediaProjection and the microphone. */
@@ -76,7 +74,6 @@ class ScreenRecordingService : Service() {
       return
     }
     session = null
-    current.overlay?.remove()
     val usable = current.capture.finish()
     val durationMs = SystemClock.elapsedRealtime() - current.startedAt
     ScreenRecordings.finish(
@@ -112,14 +109,7 @@ class ScreenRecordingService : Service() {
     val file = File(directory, "$startedAtWall.mp4")
     val maxBytes = options.maxBytes.toLong()
     val capture = ScreenCapture(this, projection, file, audio, maxBytes, ::stop)
-    val startedAt = SystemClock.elapsedRealtime()
-    val overlay = if (Settings.canDrawOverlays(this)) {
-      runCatching { RecordingOverlay(this, options.stopLabel, startedAt) { stop("stopped") }.apply { show() } }
-        .getOrNull()
-    } else {
-      null
-    }
-    session = Session(options.token, file, maxBytes, startedAt, capture, overlay)
+    session = Session(options.token, file, maxBytes, SystemClock.elapsedRealtime(), capture)
   }
 
   private fun serviceTypes(audio: Boolean): Int = when {
