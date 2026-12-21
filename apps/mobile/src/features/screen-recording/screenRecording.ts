@@ -13,6 +13,7 @@ import {
   removeTemporaryCapture,
 } from "../../lib/composerImages";
 import { beginForegroundHandoff } from "../../lib/foreground-handoff";
+import { whenRootNavigationReady, rootNavigationRef } from "../../lib/rootNavigation";
 import {
   screenRecorder,
   type FinishedScreenRecording,
@@ -20,6 +21,7 @@ import {
 } from "../../native/screenRecording";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { isNewTaskDraftKey } from "../../state/new-task-draft-key";
+import { loadScreenRecordingPreferences } from "../../state/preferences";
 import { draftThreadKey } from "../../state/queued-edit-draft-key";
 import {
   appendComposerDraftAttachments,
@@ -47,21 +49,40 @@ function sync(state: ScreenRecordingState) {
   });
 }
 
-/**
- * Asks for the microphone and notification permissions, then records the screen until stopped.
- * The finished video is attached to `draftKey`, wherever the user is then.
- */
-export async function recordScreenIntoDraft(input: {
+export type ScreenRecordingRequest = {
   readonly draftKey: string;
   readonly maxBytes: number;
-}): Promise<void> {
+};
+
+/** The first recording opens a sheet that says what is recorded; later ones start right away. */
+export async function beginScreenRecording(input: ScreenRecordingRequest): Promise<void> {
+  if (!screenRecorder) return;
+  const { introSeen } = await loadScreenRecordingPreferences();
+  if (introSeen) {
+    await recordScreenIntoDraft(input);
+    return;
+  }
+  whenRootNavigationReady(() => rootNavigationRef.navigate("ScreenRecordingIntro", input));
+}
+
+/**
+ * Asks for the permissions the screen recording settings need, then records the screen until
+ * stopped. The finished video is attached to `draftKey`, wherever the user is then.
+ */
+export async function recordScreenIntoDraft(input: ScreenRecordingRequest): Promise<void> {
   const native = screenRecorder;
   if (!native) return;
   const m = await getMessages();
+  const settings = await loadScreenRecordingPreferences();
+  if (settings.stopButton && !native.canDrawOverlays()) {
+    const choice = await askForOverlay();
+    if (choice === "settings") native.openOverlaySettings();
+    if (choice !== "record") return;
+  }
   const endHandoff = beginForegroundHandoff();
   try {
     // A denied microphone records video only; denied notifications still record.
-    await requestRecordingPermissionsAsync();
+    if (settings.microphone) await requestRecordingPermissionsAsync();
     if (Platform.OS === "android" && Number(Platform.Version) >= 33) {
       await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
     }
@@ -73,6 +94,8 @@ export async function recordScreenIntoDraft(input: {
         title: m(msg("Recording your screen")),
         stopLabel: m(msg("Stop recording")),
         stoppedTitle: m(msg("Screen recording stopped")),
+        microphone: settings.microphone,
+        stopButton: settings.stopButton,
       }),
     );
   } catch (error) {
@@ -85,6 +108,26 @@ export async function recordScreenIntoDraft(input: {
   } finally {
     endHandoff();
   }
+}
+
+async function askForOverlay(): Promise<"settings" | "record" | "cancel"> {
+  const m = await getMessages();
+  return new Promise((resolve) => {
+    Dialog.alert(
+      m(msg("Show a Stop button over other apps?")),
+      m(
+        msg(
+          "Allow T3 Code to display over other apps to get a floating Stop button while you record. You can always stop from the notification or the composer.",
+        ),
+      ),
+      [
+        { text: m(msg("Cancel")), style: "cancel", onPress: () => resolve("cancel") },
+        { text: m(msg("Record Without It")), onPress: () => resolve("record") },
+        { text: m(msg("Open Settings")), onPress: () => resolve("settings") },
+      ],
+      { cancelable: true, onDismiss: () => resolve("cancel") },
+    );
+  });
 }
 
 function isCancelled(error: unknown): boolean {

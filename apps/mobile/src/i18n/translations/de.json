@@ -12139,7 +12139,17 @@
   "2e0b635aa579516b": "Bildschirmaufnahme konnte nicht angehängt werden",
   "96a0667307ad59ab": "Es wurde nichts aufgenommen. Versuche es erneut.",
   "72b6115e48577911": "Bildschirmaufnahme beendet",
+  "4b088ab610c41b00": "Stopp-Taste über anderen Apps anzeigen?",
+  "c2bbeb3be0b74ba4": "Erlaube T3 Code, über anderen Apps angezeigt zu werden, um während der Aufnahme eine schwebende Stopp-Taste zu erhalten. Du kannst jederzeit über die Benachrichtigung oder den Composer stoppen.",
+  "d57db4bef3b8fa3e": "Ohne Taste aufnehmen",
   "96cdaf9e245a5658": "Die Aufnahme hat die Größenbeschränkung für Anhänge erreicht. Das bisher Aufgenommene ist angehängt.",
+  "e281972c9e5dbec3": "Bildschirm aufnehmen",
+  "af7d2df954c0840a": "Aufnahme starten",
+  "1f29ce8f57cab33f": "T3 Code nimmt deinen ganzen Bildschirm und dein Mikrofon auf",
+  "a798f5beb35a8c95": "T3 Code nimmt deinen ganzen Bildschirm auf",
+  "605d4260047131bd": "Die Aufnahme läuft auch in anderen Apps weiter, bis du sie über den Composer, die Benachrichtigung oder die Bildschirmfreigabe-Anzeige deines Telefons beendest. Das Video wird an deine Nachricht angehängt.",
+  "ea44481af76e0292": "Mikrofon aufnehmen",
+  "f5f8547d38daab24": "Du kannst das später in den Chat-Einstellungen ändern.",
   "9c239cd8bbce4799": "Kontoname",
   "58e26374ba52ebca": [["provider"], "-Konfigurationsordner"],
   "2ba0f280f63fb82d": [["provider"], "-Modelle suchen"],
@@ -12229,6 +12239,9 @@
     }
   ],
   "d3284a7eb4a66f1b": "Aktualisiere diesen Anbieter auf dem Rechner der Umgebung.",
+  "4c0e62d9ae93490b": "Nimm deine Stimme und andere Geräusche über das Mikrofon in Bildschirmaufnahmen mit auf.",
+  "44fcb7b2309e327b": "Schwebende Stopp-Taste",
+  "4ef761e001ccf69b": "Zeigt während der Aufnahme eine Stopp-Taste über anderen Apps. Ziehe sie, um sie zu verschieben, oder auf das X, um sie auszublenden. Sie ist in der Aufnahme zu sehen.",
   "c44d11fba59128ae": [
     "Drücke lange auf die Senden-Schaltfläche, um für eine einzelne Nachricht die andere Option zu verwenden. Mit einer Hardware-Tastatur halte beim Senden ",
     {
@@ -12312,6 +12325,9 @@
     " auf der Anmeldeseite ein."
   ],
   "b10ae6065e6c2f3f": "Auf dieser Plattform nicht verfügbar",
+  "e594f4aa40cd1b9d": "Bildschirmaufnahme",
+  "4c8a6d7e5b451cdb": "Mikrofon aufnehmen",
+  "e1d8192adafbb08d": "schwebende Stopp-Taste",
   "2c4a1f91841daf05": "Ein Thread, gleiche Unterhaltung",
   "f6073c3a3b8a7b7a": "Ein Thread, neue Sitzung",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],

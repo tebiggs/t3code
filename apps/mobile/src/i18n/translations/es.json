@@ -12112,7 +12112,17 @@
   "2e0b635aa579516b": "No se pudo adjuntar la grabación de pantalla",
   "96a0667307ad59ab": "No se grabó nada. Inténtalo de nuevo.",
   "72b6115e48577911": "Grabación de pantalla detenida",
+  "4b088ab610c41b00": "¿Mostrar un botón Detener sobre otras apps?",
+  "c2bbeb3be0b74ba4": "Permite que T3 Code se muestre sobre otras apps para tener un botón Detener flotante mientras grabas. Siempre puedes detener la grabación desde la notificación o el compositor.",
+  "d57db4bef3b8fa3e": "Grabar sin él",
   "96cdaf9e245a5658": "La grabación alcanzó el límite de tamaño de los adjuntos. Se adjuntó lo grabado hasta ese momento.",
+  "e281972c9e5dbec3": "Grabar pantalla",
+  "af7d2df954c0840a": "Empezar a grabar",
+  "1f29ce8f57cab33f": "T3 Code graba toda tu pantalla y tu micrófono",
+  "a798f5beb35a8c95": "T3 Code graba toda tu pantalla",
+  "605d4260047131bd": "La grabación continúa en otras apps hasta que la detengas desde el compositor, la notificación o el indicador de pantalla compartida de tu teléfono. El video se adjunta a tu mensaje.",
+  "ea44481af76e0292": "Grabar micrófono",
+  "f5f8547d38daab24": "Puedes cambiarlo más tarde en los ajustes de Chat.",
   "9c239cd8bbce4799": "Nombre de la cuenta",
   "58e26374ba52ebca": ["Carpeta de configuración de ", ["provider"]],
   "2ba0f280f63fb82d": ["Buscar modelos de ", ["provider"]],
@@ -12205,6 +12215,9 @@
     }
   ],
   "d3284a7eb4a66f1b": "Actualiza este proveedor en la máquina del entorno.",
+  "4c0e62d9ae93490b": "Incluye tu voz y otros sonidos del micrófono en las grabaciones de pantalla.",
+  "44fcb7b2309e327b": "Botón Detener flotante",
+  "4ef761e001ccf69b": "Muestra un botón Detener sobre otras apps mientras grabas. Arrástralo para moverlo, o sobre la X para ocultarlo. Aparece en la grabación.",
   "c44d11fba59128ae": [
     "Mantén pulsado el botón de enviar para usar la otra opción con un solo mensaje. Con un teclado físico, mantén ",
     {
@@ -12288,6 +12301,9 @@
     " en la página de inicio de sesión."
   ],
   "b10ae6065e6c2f3f": "No disponible en esta plataforma",
+  "e594f4aa40cd1b9d": "grabación de pantalla",
+  "4c8a6d7e5b451cdb": "grabar micrófono",
+  "e1d8192adafbb08d": "botón detener flotante",
   "2c4a1f91841daf05": "Un solo hilo, misma conversación",
   "f6073c3a3b8a7b7a": "Un solo hilo, sesión nueva",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],

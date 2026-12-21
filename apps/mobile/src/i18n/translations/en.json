@@ -11912,7 +11912,17 @@
   "2e0b635aa579516b": "Could not attach screen recording",
   "96a0667307ad59ab": "Nothing was recorded. Try again.",
   "72b6115e48577911": "Screen recording stopped",
+  "4b088ab610c41b00": "Show a Stop button over other apps?",
+  "c2bbeb3be0b74ba4": "Allow T3 Code to display over other apps to get a floating Stop button while you record. You can always stop from the notification or the composer.",
+  "d57db4bef3b8fa3e": "Record Without It",
   "96cdaf9e245a5658": "The recording reached the attachment size limit. What was recorded is attached.",
+  "e281972c9e5dbec3": "Record screen",
+  "af7d2df954c0840a": "Start recording",
+  "1f29ce8f57cab33f": "T3 Code records your whole screen and your microphone",
+  "a798f5beb35a8c95": "T3 Code records your whole screen",
+  "605d4260047131bd": "Recording continues in other apps until you stop it from the composer, the notification, or your phone's screen sharing indicator. The video is attached to your message.",
+  "ea44481af76e0292": "Record microphone",
+  "f5f8547d38daab24": "You can change this later in Chat settings.",
   "9c239cd8bbce4799": "Account name",
   "58e26374ba52ebca": [["provider"], " config folder"],
   "2ba0f280f63fb82d": ["Search ", ["provider"], " models"],
@@ -12005,6 +12015,9 @@
     }
   ],
   "d3284a7eb4a66f1b": "Update this provider on the environment's machine.",
+  "4c0e62d9ae93490b": "Include your voice and other sound from the microphone in screen recordings.",
+  "44fcb7b2309e327b": "Floating Stop button",
+  "4ef761e001ccf69b": "Show a Stop button over other apps while recording. Drag it to move it, or onto the X to hide it. It appears in the recording.",
   "c44d11fba59128ae": [
     "Long-press the send button to use the other option for a single message. With a hardware keyboard, hold ",
     {
@@ -12083,6 +12096,9 @@
     " on the sign-in page."
   ],
   "b10ae6065e6c2f3f": "Unavailable on this platform",
+  "e594f4aa40cd1b9d": "screen recording",
+  "4c8a6d7e5b451cdb": "record microphone",
+  "e1d8192adafbb08d": "floating stop button",
   "2c4a1f91841daf05": "One thread, same conversation",
   "f6073c3a3b8a7b7a": "One thread, fresh session",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],

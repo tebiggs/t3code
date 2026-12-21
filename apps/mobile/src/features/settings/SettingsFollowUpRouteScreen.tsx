@@ -11,7 +11,9 @@ import {
   mobilePreferencesAtom,
   resizeImageAttachmentsFromPreferences,
   saveMobilePreferences,
+  screenRecordingFromPreferences,
 } from "../../state/preferences";
+import { supportsScreenRecording } from "../screen-recording/screenRecording";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
 import { SettingsSection } from "./components/SettingsSection";
@@ -54,6 +56,9 @@ export function SettingsFollowUpRouteScreen() {
   const resizeImageAttachments = AsyncResult.isSuccess(preferencesResult)
     ? resizeImageAttachmentsFromPreferences(preferencesResult.value)
     : true;
+  const screenRecording = screenRecordingFromPreferences(
+    AsyncResult.isSuccess(preferencesResult) ? preferencesResult.value : undefined,
+  );
 
   const content = (
     <ScrollView
@@ -109,6 +114,28 @@ export function SettingsFollowUpRouteScreen() {
           }}
         />
       </SettingsSection>
+      {supportsScreenRecording ? (
+        <SettingsSection title={gt`Screen recording`}>
+          <SettingsSwitchRow
+            label={gt`Record microphone`}
+            subtitle={gt`Include your voice and other sound from the microphone in screen recordings.`}
+            value={screenRecording.microphone}
+            disabled={!preferencesReady}
+            onValueChange={(value) => {
+              void savePreferences({ screenRecordingMicrophone: value });
+            }}
+          />
+          <SettingsSwitchRow
+            label={gt`Floating Stop button`}
+            subtitle={gt`Show a Stop button over other apps while recording. Drag it to move it, or onto the X to hide it. It appears in the recording.`}
+            value={screenRecording.stopButton}
+            disabled={!preferencesReady}
+            onValueChange={(value) => {
+              void savePreferences({ screenRecordingStopButton: value });
+            }}
+          />
+        </SettingsSection>
+      ) : null}
       <SettingsSection title={gt({ context: "settings section for haptic feedback" })`Feedback`}>
         <SettingsSwitchRow
           label={gt`Streaming haptics`}

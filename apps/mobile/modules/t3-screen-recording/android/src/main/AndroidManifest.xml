@@ -4,6 +4,8 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- The optional floating Stop button drawn over other apps while recording. -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
   <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
   <application>

@@ -10,6 +10,7 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
@@ -33,6 +34,7 @@ private class Session(
   val maxBytes: Long,
   val startedAt: Long,
   val capture: ScreenCapture,
+  val overlay: RecordingOverlay?,
   val stoppedTitle: String,
 )
 
@@ -65,6 +67,11 @@ class ScreenRecordingService : Service() {
     return START_NOT_STICKY
   }
 
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    session?.overlay?.fitScreen()
+  }
+
   override fun onDestroy() {
     stop("system")
     if (ScreenRecordings.service === this) ScreenRecordings.service = null
@@ -79,6 +86,7 @@ class ScreenRecordingService : Service() {
       return
     }
     session = null
+    current.overlay?.remove()
     val background = !isAppOnScreen()
     val usable = current.capture.finish()
     val durationMs = SystemClock.elapsedRealtime() - current.startedAt
@@ -129,6 +137,7 @@ class ScreenRecordingService : Service() {
         .setSmallIcon(R.drawable.t3_screen_recording_notification)
         .setContentTitle(title)
         .setAutoCancel(true)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setContentIntent(PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE))
         .build(),
     )
@@ -137,8 +146,8 @@ class ScreenRecordingService : Service() {
 
   private fun begin(request: StartRequest) {
     val options = request.options
-    val audio = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
-      PackageManager.PERMISSION_GRANTED
+    val audio = options.microphone &&
+      ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val startedAtWall = System.currentTimeMillis()
     ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(options, startedAtWall), serviceTypes(audio))
     val projection = getSystemService(MediaProjectionManager::class.java)
@@ -150,14 +159,15 @@ class ScreenRecordingService : Service() {
     val file = File(directory, "$startedAtWall.mp4")
     val maxBytes = options.maxBytes.toLong()
     val capture = ScreenCapture(this, projection, file, audio, maxBytes, ::stop)
-    session = Session(
-      options.token,
-      file,
-      maxBytes,
-      SystemClock.elapsedRealtime(),
-      capture,
-      options.stoppedTitle,
-    )
+    val startedAt = SystemClock.elapsedRealtime()
+    val overlay = if (options.stopButton && Settings.canDrawOverlays(this)) {
+      runCatching { RecordingOverlay(this, options.stopLabel, startedAt) { stop("stopped") } }
+        .getOrNull()
+        ?.takeIf { it.show() }
+    } else {
+      null
+    }
+    session = Session(options.token, file, maxBytes, startedAt, capture, overlay, options.stoppedTitle)
   }
 
   private fun serviceTypes(audio: Boolean): Int = when {
@@ -188,6 +198,9 @@ class ScreenRecordingService : Service() {
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setCategory(NotificationCompat.CATEGORY_SERVICE)
+      // Android hides the content of private notifications while the screen is shared, which
+      // would leave this one without its title and Stop action. Nothing in it is private.
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setWhen(startedAtWall)
       .setShowWhen(true)
       .setUsesChronometer(true)

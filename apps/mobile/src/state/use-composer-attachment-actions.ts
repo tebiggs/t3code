@@ -135,8 +135,8 @@ export function useComposerAttachmentActions(props: {
       );
       return;
     }
-    const { recordScreenIntoDraft } = await loadScreenRecording();
-    await recordScreenIntoDraft({
+    const { beginScreenRecording } = await loadScreenRecording();
+    await beginScreenRecording({
       draftKey: key,
       maxBytes: clampFileAttachmentUploadBytes(maxBytes),
     });

@@ -12099,7 +12099,17 @@
   "2e0b635aa579516b": "Não foi possível anexar a gravação de tela",
   "96a0667307ad59ab": "Nada foi gravado. Tente novamente.",
   "72b6115e48577911": "Gravação de tela interrompida",
+  "4b088ab610c41b00": "Mostrar um botão Parar sobre outros apps?",
+  "c2bbeb3be0b74ba4": "Permita que o T3 Code apareça sobre outros apps para ter um botão Parar flutuante enquanto você grava. Você sempre pode parar pela notificação ou pelo compositor.",
+  "d57db4bef3b8fa3e": "Gravar sem ele",
   "96cdaf9e245a5658": "A gravação atingiu o limite de tamanho dos anexos. O que foi gravado está anexado.",
+  "e281972c9e5dbec3": "Gravar tela",
+  "af7d2df954c0840a": "Começar a gravar",
+  "1f29ce8f57cab33f": "O T3 Code grava sua tela inteira e seu microfone",
+  "a798f5beb35a8c95": "O T3 Code grava sua tela inteira",
+  "605d4260047131bd": "A gravação continua em outros apps até você pará-la pelo compositor, pela notificação ou pelo indicador de compartilhamento de tela do seu celular. O vídeo é anexado à sua mensagem.",
+  "ea44481af76e0292": "Gravar microfone",
+  "f5f8547d38daab24": "Você pode mudar isso depois nas configurações de Chat.",
   "9c239cd8bbce4799": "Nome da conta",
   "58e26374ba52ebca": ["Pasta de configuração do ", ["provider"]],
   "2ba0f280f63fb82d": ["Pesquisar modelos do ", ["provider"]],
@@ -12192,6 +12202,9 @@
     }
   ],
   "d3284a7eb4a66f1b": "Atualize este provedor na máquina do ambiente.",
+  "4c0e62d9ae93490b": "Inclui sua voz e outros sons do microfone nas gravações de tela.",
+  "44fcb7b2309e327b": "Botão Parar flutuante",
+  "4ef761e001ccf69b": "Mostra um botão Parar sobre outros apps durante a gravação. Arraste para movê-lo, ou até o X para ocultá-lo. Ele aparece na gravação.",
   "c44d11fba59128ae": [
     "Mantenha pressionado o botão de enviar para usar a outra opção em uma única mensagem. Com um teclado físico, segure ",
     {
@@ -12271,6 +12284,9 @@
     " na página de login."
   ],
   "b10ae6065e6c2f3f": "Indisponível nesta plataforma",
+  "e594f4aa40cd1b9d": "gravação de tela",
+  "4c8a6d7e5b451cdb": "gravar microfone",
+  "e1d8192adafbb08d": "botão parar flutuante",
   "2c4a1f91841daf05": "Uma thread, mesma conversa",
   "f6073c3a3b8a7b7a": "Uma thread, sessão nova",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],

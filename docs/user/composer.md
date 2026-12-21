@@ -29,10 +29,16 @@ Files upload to the environment's machine as soon as you attach them, and all up
 - **Mobile**: Pick files, share into T3 Code via the system share sheet, or drag images in Android split screen.
 
 On Android, choose **Record Screen** from the attach button to record your whole screen
-with microphone audio while you keep using your phone, including other apps. Stop from the
-composer, the notification, or your phone's own screen sharing indicator; the video is
+with microphone audio while you keep using your phone, including other apps. The first time,
+T3 Code tells you what it records and lets you turn the microphone off before you start. Stop
+from the composer, the notification, or your phone's own screen sharing indicator; the video is
 attached to the thread where you started, even if you have moved on. A recording stops on
 its own when it reaches the environment's file size limit.
+
+The **Screen recording** settings, on the **Chat** page of **Settings**, turn the microphone
+on or off and add a floating Stop button over other apps. Drag the button anywhere, or drop it
+on the X to hide it until the next recording. It needs permission to display over other apps,
+and it appears in the video.
 
 When a recording ends while you are in another app, T3 Code comes back to the front on the
 thread where you started. Android only allows this if T3 Code may display over other apps;

@@ -136,15 +136,36 @@ export function resizeImageAttachmentsFromPreferences(
   return preferences?.resizeImageAttachments !== false;
 }
 
-export async function loadResizeImageAttachments(): Promise<boolean> {
+async function loadCurrentPreferences(): Promise<MobilePreferences.Preferences | undefined> {
   const current = appAtomRegistry.get(mobilePreferencesAtom);
-  if (AsyncResult.isSuccess(current) && !current.waiting) {
-    return resizeImageAttachmentsFromPreferences(current.value);
-  }
-  const loaded = await Runtime.runtime
+  if (AsyncResult.isSuccess(current) && !current.waiting) return current.value;
+  return Runtime.runtime
     .runPromise(
       MobilePreferences.MobilePreferencesStore.pipe(Effect.flatMap((store) => store.load)),
     )
     .catch(() => undefined);
-  return resizeImageAttachmentsFromPreferences(loaded);
+}
+
+export async function loadResizeImageAttachments(): Promise<boolean> {
+  return resizeImageAttachmentsFromPreferences(await loadCurrentPreferences());
+}
+
+export interface ScreenRecordingPreferences {
+  readonly microphone: boolean;
+  readonly stopButton: boolean;
+  readonly introSeen: boolean;
+}
+
+export function screenRecordingFromPreferences(
+  preferences: MobilePreferences.Preferences | undefined,
+): ScreenRecordingPreferences {
+  return {
+    microphone: preferences?.screenRecordingMicrophone !== false,
+    stopButton: preferences?.screenRecordingStopButton === true,
+    introSeen: preferences?.screenRecordingIntroSeen === true,
+  };
+}
+
+export async function loadScreenRecordingPreferences(): Promise<ScreenRecordingPreferences> {
+  return screenRecordingFromPreferences(await loadCurrentPreferences());
 }

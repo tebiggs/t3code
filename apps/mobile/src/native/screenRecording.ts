@@ -29,6 +29,10 @@ export type ScreenRecordingStartOptions = {
   readonly stopLabel: string;
   /** Title and channel name of the notification shown when a recording ends outside the app. */
   readonly stoppedTitle: string;
+  /** Records the microphone too, when its permission is granted. */
+  readonly microphone: boolean;
+  /** Shows the floating Stop button, when the app may display over other apps. */
+  readonly stopButton: boolean;
 };
 
 type ScreenRecordingEvents = {
@@ -36,6 +40,8 @@ type ScreenRecordingEvents = {
 };
 
 declare class T3ScreenRecordingModule extends NativeModule<ScreenRecordingEvents> {
+  canDrawOverlays(): boolean;
+  openOverlaySettings(): void;
   getState(): ScreenRecordingState;
   /** Resolves once recording has started; rejects with code `cancelled` when consent is declined. */
   start(options: ScreenRecordingStartOptions): Promise<ScreenRecordingState>;

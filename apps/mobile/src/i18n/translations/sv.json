@@ -12002,7 +12002,17 @@
   "2e0b635aa579516b": "Det gick inte att bifoga skärminspelningen",
   "96a0667307ad59ab": "Inget spelades in. Försök igen.",
   "72b6115e48577911": "Skärminspelningen stoppades",
+  "4b088ab610c41b00": "Visa en stoppknapp ovanpå andra appar?",
+  "c2bbeb3be0b74ba4": "Tillåt T3 Code att visas ovanpå andra appar för att få en flytande stoppknapp medan du spelar in. Du kan alltid stoppa från aviseringen eller meddelanderutan.",
+  "d57db4bef3b8fa3e": "Spela in utan",
   "96cdaf9e245a5658": "Inspelningen nådde storleksgränsen för bilagor. Det som spelades in är bifogat.",
+  "e281972c9e5dbec3": "Spela in skärmen",
+  "af7d2df954c0840a": "Starta inspelning",
+  "1f29ce8f57cab33f": "T3 Code spelar in hela skärmen och mikrofonen",
+  "a798f5beb35a8c95": "T3 Code spelar in hela skärmen",
+  "605d4260047131bd": "Inspelningen fortsätter i andra appar tills du stoppar den från meddelanderutan, aviseringen eller telefonens indikator för skärmdelning. Videon bifogas till ditt meddelande.",
+  "ea44481af76e0292": "Spela in mikrofonen",
+  "f5f8547d38daab24": "Du kan ändra detta senare i chattinställningarna.",
   "9c239cd8bbce4799": "Kontonamn",
   "58e26374ba52ebca": [["provider"], "-konfigurationsmapp"],
   "2ba0f280f63fb82d": ["Sök ", ["provider"], "-modeller"],
@@ -12095,6 +12105,9 @@
     }
   ],
   "d3284a7eb4a66f1b": "Uppdatera leverantören på miljöns dator.",
+  "4c0e62d9ae93490b": "Ta med din röst och andra ljud från mikrofonen i skärminspelningar.",
+  "44fcb7b2309e327b": "Flytande stoppknapp",
+  "4ef761e001ccf69b": "Visar en stoppknapp ovanpå andra appar medan du spelar in. Dra den för att flytta den, eller till X:et för att dölja den. Den syns i inspelningen.",
   "c44d11fba59128ae": [
     "Tryck länge på skicka-knappen för att använda det andra alternativet för ett enskilt meddelande. Med ett fysiskt tangentbord håller du ned ",
     {
@@ -12178,6 +12191,9 @@
     " på inloggningssidan."
   ],
   "b10ae6065e6c2f3f": "Inte tillgängligt på den här plattformen",
+  "e594f4aa40cd1b9d": "skärminspelning",
+  "4c8a6d7e5b451cdb": "spela in mikrofonen",
+  "e1d8192adafbb08d": "flytande stoppknapp",
   "2c4a1f91841daf05": "En tråd, samma konversation",
   "f6073c3a3b8a7b7a": "En tråd, ny session",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],

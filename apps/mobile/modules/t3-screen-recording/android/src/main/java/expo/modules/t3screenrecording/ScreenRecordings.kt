@@ -19,6 +19,10 @@ class StartOptions : Record {
   @Field var stopLabel: String = ""
 
   @Field var stoppedTitle: String = ""
+
+  @Field var microphone: Boolean = true
+
+  @Field var stopButton: Boolean = false
 }
 
 internal class StartRequest(

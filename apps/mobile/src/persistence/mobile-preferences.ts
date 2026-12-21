@@ -221,6 +221,12 @@ export interface Preferences {
   readonly streamingHapticsEnabled?: boolean;
   /** Unset means on: attached images scale down to 2000px on the longest edge unless turned off. */
   readonly resizeImageAttachments?: boolean;
+  /** Unset means on: screen recordings include the microphone unless turned off. */
+  readonly screenRecordingMicrophone?: boolean;
+  /** Unset means off: the floating Stop button appears in the recording, so it is opt-in. */
+  readonly screenRecordingStopButton?: boolean;
+  /** Set once the first screen recording started from the intro sheet. */
+  readonly screenRecordingIntroSeen?: boolean;
   /** The client `language` setting: a locale code or "system". Unset means English. */
   readonly language?: string;
   readonly microphones?: ReadonlyArray<MicrophoneEntry>;
@@ -349,6 +355,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     reviewDefaultSection?: ReviewDefaultSection;
     streamingHapticsEnabled?: boolean;
     resizeImageAttachments?: boolean;
+    screenRecordingMicrophone?: boolean;
+    screenRecordingStopButton?: boolean;
+    screenRecordingIntroSeen?: boolean;
     language?: string;
     microphones?: ReadonlyArray<MicrophoneEntry>;
     dictationEnabled?: boolean;
@@ -524,6 +533,15 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.resizeImageAttachments === "boolean") {
     preferences.resizeImageAttachments = parsed.resizeImageAttachments;
+  }
+  if (typeof parsed.screenRecordingMicrophone === "boolean") {
+    preferences.screenRecordingMicrophone = parsed.screenRecordingMicrophone;
+  }
+  if (typeof parsed.screenRecordingStopButton === "boolean") {
+    preferences.screenRecordingStopButton = parsed.screenRecordingStopButton;
+  }
+  if (typeof parsed.screenRecordingIntroSeen === "boolean") {
+    preferences.screenRecordingIntroSeen = parsed.screenRecordingIntroSeen;
   }
   if (typeof parsed.language === "string") preferences.language = parsed.language;
   if (typeof parsed.dictationEnabled === "boolean") {
