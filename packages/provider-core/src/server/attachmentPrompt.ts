@@ -2,6 +2,7 @@ import {
   type ChatAttachment,
   type ChatImageAttachment,
   isProviderSendTurnSupportedImageMimeType,
+  isVideoAttachmentFileName,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type SnapShotAccessibility,
   type SnapShotAccessibilityNode,
@@ -190,7 +191,13 @@ export const providerMessageTextWithAttachmentPaths = Effect.fn(
     const context =
       path === null
         ? `[Attached ${attachment.type} "${attachment.name}" is unavailable: could not resolve a saved path for attachment '${attachment.id}'.]`
-        : `[Attached ${attachment.type} "${attachment.name}" is saved at: ${path}${extracted ? ` (text extracted to: ${extracted})` : ""}]`;
+        : `[Attached ${attachment.type} "${attachment.name}" is saved at: ${path}${
+            !extracted
+              ? ""
+              : isVideoAttachmentFileName(path)
+                ? ` (frames and transcript listed in: ${extracted})`
+                : ` (text extracted to: ${extracted})`
+          }]`;
     text = text ? `${text}\n\n${context}` : context;
   }
 

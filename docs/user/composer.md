@@ -28,6 +28,28 @@ Files upload to the environment's machine as soon as you attach them, and all up
 - **Web and desktop**: Drag, paste, or pick files. Reloading before an upload finishes requires re-attaching.
 - **Mobile**: Pick files, share into T3 Code via the system share sheet, or drag images in Android split screen.
 
+On Android, choose **Record Screen** from the attach button to record your whole screen
+with microphone audio while you keep using your phone, including other apps. The first time,
+T3 Code tells you what it records and lets you turn the microphone off before you start. Stop
+from the composer, the notification, or your phone's own screen sharing indicator; the video is
+attached to the thread where you started, even if you have moved on. A recording stops on
+its own when it reaches the environment's file size limit.
+
+The **Screen recording** settings, on the **Chat** page of **Settings**, turn the microphone
+on or off and add a floating Stop button over other apps. Drag the button to move it along
+either side of the screen, or drop it on the X to hide it until the next recording. It needs
+permission to display over other apps, and it appears in the video.
+
+When a recording ends while you are in another app, T3 Code comes back to the front on the
+thread where you started. Android only allows this if T3 Code may display over other apps;
+otherwise tap the **Screen recording stopped** notification to return.
+
+When you send a video (MP4, MOV, M4V, WebM, or MKV), the agent also gets still frames from it
+and a transcript of its audio, so you can speak your request instead of typing it. This needs
+ffmpeg installed on the machine running the T3 Code server, and a speech model downloaded there
+in **Settings → Voice** for the transcript. The audio is transcribed on that machine and never
+sent to a cloud provider. Without ffmpeg, the agent gets only the video file.
+
 In the desktop app, when the thread's environment runs on this computer, drag a
 folder onto the composer or choose **Folder…** from the attach button to add its
 path. Nothing is uploaded, so there is no size limit; the agent reads the folder

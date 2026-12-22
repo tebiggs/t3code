@@ -1,5 +1,6 @@
 import { installPermissionUpdateNotice } from "./features/connection/permissionUpdateNotice";
 import { installComposerAttachmentUploads } from "./state/composer-attachment-uploads";
+import { installScreenRecording } from "./features/screen-recording/screenRecording";
 import { installThreadOutboxDelivery } from "./state/threadOutboxDelivery";
 import * as Linking from "expo-linking";
 import * as SplashScreen from "expo-splash-screen";
@@ -292,6 +293,7 @@ const appServiceDisposers = [
   installThreadOutboxDelivery(),
   installIdleThreadPages(),
   installComposerAttachmentUploads(),
+  installScreenRecording(linkToAppPath),
   startIncomingShareInbox(),
   installAgentNotificationNavigation(linkToAppPath),
   installAppShortcuts(linkToAppPath),

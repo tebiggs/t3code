@@ -1721,6 +1721,7 @@ function ThreadRouteContent(
         onChangeDraftMessage={composer.onChangeDraftMessage}
         onPickDraftMedia={composer.onPickDraftMedia}
         onPickDraftFiles={composer.onPickDraftFiles}
+        onRecordDraftScreen={composer.onRecordDraftScreen}
         onNativePasteImages={composer.onNativePasteImages}
         onAttachPreviewFile={composer.onAttachPreviewFile}
         onNativePasteText={composer.onNativePasteText}

@@ -106,3 +106,8 @@ adds the feature, and remove it in the PR that drops the feature.
 - #107 Linux servers warm the database cache before restarting for an update that scans
   history. The target release flags long migrations during preflight. See
   `apps/server/src/cloud/servicePreflight.ts`, `selfUpdate.ts`, and `bootService.ts`.
+- #108 The Android app records the screen with microphone audio from the composer's attach menu, and agents get frames and a transcript of any attached video
+  and attaches the video to the draft where recording started:
+  `apps/mobile/modules/t3-screen-recording/`, `apps/mobile/src/features/screen-recording/`,
+  `apps/mobile/src/native/screenRecording.ts`,
+  `apps/mobile/src/features/threads/ComposerAttachmentButton.tsx`.

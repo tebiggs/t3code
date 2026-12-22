@@ -1070,6 +1070,7 @@ export function useThreadComposerState(input: {
   const {
     onPickDraftMedia,
     onPickDraftFiles,
+    onRecordDraftScreen,
     onNativePasteImages,
     onNativePasteText,
     onAttachPreviewFile,
@@ -1134,6 +1135,7 @@ export function useThreadComposerState(input: {
     onChangeDraftMessage,
     onPickDraftMedia,
     onPickDraftFiles,
+    onRecordDraftScreen,
     onNativePasteImages,
     onAttachPreviewFile: async (loadFile: Parameters<typeof onAttachPreviewFile>[0]) => {
       if (selectedThreadKey !== null && isQueuedRunEditSaving(selectedThreadKey)) {

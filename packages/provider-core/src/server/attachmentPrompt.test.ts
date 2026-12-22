@@ -57,6 +57,16 @@ describe("provider attachment prompts", () => {
         }),
         "text extracted",
       );
+      const video = "/attachments/screen.mp4";
+      assert.include(
+        yield* providerMessageTextWithAttachmentPaths({
+          ...resolved,
+          attachments: [ChatFileAttachment.make({ ...document, name: "screen.mp4" })],
+          resolveAttachmentPath: () => video,
+          resolveExtractedTextPath: () => Effect.succeed(video + "-v1.txt"),
+        }),
+        video + " (frames and transcript listed in: " + video + "-v1.txt)",
+      );
     }),
   );
   it.effect("frames captured-window context as escaped untrusted JSON", () =>

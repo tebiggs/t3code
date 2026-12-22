@@ -208,6 +208,11 @@ export const ChatFileAttachment = Schema.Struct({
 );
 export type ChatFileAttachment = typeof ChatFileAttachment.Type;
 
+/** The server prepares frames and a transcript for these, given a file name or stored path. */
+export function isVideoAttachmentFileName(name: string): boolean {
+  return /\.(?:mp4|mov|m4v|webm|mkv)$/i.test(name);
+}
+
 /** Accepts unknown attachment types for older readers; malformed known types must fail their own schema. */
 export const ChatUnknownAttachment = Schema.Struct({
   type: TrimmedNonEmptyString.check(

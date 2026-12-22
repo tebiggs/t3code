@@ -24,6 +24,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { deviceRuntime } from "../device-runtime/device-runtime";
+import { supportsScreenRecording } from "../screen-recording/screenRecording";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
 import { SettingsRow } from "./components/SettingsRow";
@@ -259,7 +260,16 @@ function useSettingsIndexSections(): SettingsListSection[] {
         page("SettingsOrganization", "gearshape", gt`General`),
         page("SettingsAppearance", "paintbrush", gt`Appearance`),
         page("SettingsThreadRows", "text.alignleft", gt`Thread rows`),
-        page("SettingsFollowUp", "bubble.left.and.bubble.right", gt`Chat`),
+        {
+          ...page("SettingsFollowUp", "bubble.left.and.bubble.right", gt`Chat`),
+          terms: supportsScreenRecording
+            ? [
+                msg({ context: "settings search keyword" })`screen recording`,
+                msg({ context: "settings search keyword" })`record microphone`,
+                msg({ context: "settings search keyword" })`floating stop button`,
+              ]
+            : [],
+        },
         page("SettingsNavigation", "line.3.horizontal", gt`Navigation tabs`),
         page("SettingsKeyboard", "keyboard", gt`Keyboard`),
         page("SettingsVoice", "mic", gt`Voice`),
