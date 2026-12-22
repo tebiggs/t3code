@@ -25,7 +25,7 @@ internal class ScreenCapture(
   private val file: File,
   audio: Boolean,
   maxBytes: Long,
-  onEnded: (reason: String) -> Unit
+  onEnded: (reason: String) -> Unit,
 ) {
   private val handler = Handler(Looper.getMainLooper())
   private val recorder: MediaRecorder = newRecorder(context)
@@ -57,8 +57,7 @@ internal class ScreenCapture(
         }
         setMaxFileSize(recordingSizeLimit(maxBytes))
         setOnInfoListener { _, what, _ ->
-          val limitReached = what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED
-          if (limitReached) handler.post { onEnded("limit") }
+          if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED) handler.post { onEnded("limit") }
         }
         setOnErrorListener { _, _, _ -> handler.post { onEnded("system") } }
         prepare()
@@ -108,8 +107,7 @@ internal class ScreenCapture(
 @Suppress("DEPRECATION")
 private fun realMetrics(context: Context): DisplayMetrics {
   val metrics = DisplayMetrics()
-  val displays = context.getSystemService(DisplayManager::class.java)
-  displays.getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
+  context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
   return metrics
 }
 

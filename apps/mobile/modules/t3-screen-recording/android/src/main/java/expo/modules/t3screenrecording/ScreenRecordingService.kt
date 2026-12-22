@@ -33,7 +33,7 @@ private class Session(
   val file: File,
   val startedAt: Long,
   val capture: ScreenCapture,
-  val overlay: RecordingOverlay?
+  val overlay: RecordingOverlay?,
 )
 
 /** Holds the screen capture in the foreground; Android requires it for MediaProjection and the microphone. */
@@ -48,12 +48,10 @@ class ScreenRecordingService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    val stopping = intent?.action == ACTION_STOP_RECORDING
-    val request = if (stopping) null else ScreenRecordings.takeRequest()
+    val request = if (intent?.action == ACTION_STOP_RECORDING) null else ScreenRecordings.takeRequest()
     when {
       request == null -> stop("stopped")
-      session != null ->
-        request.onStarted(IllegalStateException("A screen recording is already running."))
+      session != null -> request.onStarted(IllegalStateException("A screen recording is already running."))
       else -> {
         val error = runCatching { begin(request) }.exceptionOrNull()
         if (error != null) {
@@ -146,15 +144,10 @@ class ScreenRecordingService : Service() {
 
   private fun begin(request: StartRequest) {
     val options = request.options
-    val microphone = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-    val audio = options.microphone && microphone == PackageManager.PERMISSION_GRANTED
+    val audio = options.microphone &&
+      ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val startedAtWall = System.currentTimeMillis()
-    ServiceCompat.startForeground(
-      this,
-      NOTIFICATION_ID,
-      notification(options, startedAtWall),
-      serviceTypes(audio)
-    )
+    ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(options, startedAtWall), serviceTypes(audio))
     val projection = getSystemService(MediaProjectionManager::class.java)
       .getMediaProjection(request.resultCode, request.data)
       ?: error("Screen capture is not available.")
@@ -177,10 +170,8 @@ class ScreenRecordingService : Service() {
 
   private fun serviceTypes(audio: Boolean): Int = when {
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && audio ->
-      ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or
-        ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
-      ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+      ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
     else -> 0
   }
 

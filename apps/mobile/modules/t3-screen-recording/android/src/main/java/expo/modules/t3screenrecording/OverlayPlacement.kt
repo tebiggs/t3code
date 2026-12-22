@@ -5,11 +5,7 @@ internal data class OverlayPoint(val x: Int, val y: Int)
 internal data class OverlaySize(val width: Int, val height: Int)
 
 /** Keeps a window of [view] size at its top-left [point] fully inside [screen]. */
-internal fun clampToScreen(
-  point: OverlayPoint,
-  view: OverlaySize,
-  screen: OverlaySize
-): OverlayPoint =
+internal fun clampToScreen(point: OverlayPoint, view: OverlaySize, screen: OverlaySize): OverlayPoint =
   OverlayPoint(
     point.x.coerceIn(0, (screen.width - view.width).coerceAtLeast(0)),
     point.y.coerceIn(0, (screen.height - view.height).coerceAtLeast(0)),

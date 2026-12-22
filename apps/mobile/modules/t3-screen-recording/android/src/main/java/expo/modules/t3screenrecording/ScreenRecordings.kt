@@ -29,7 +29,7 @@ internal class StartRequest(
   val resultCode: Int,
   val data: Intent,
   val options: StartOptions,
-  val onStarted: (Throwable?) -> Unit
+  val onStarted: (Throwable?) -> Unit,
 )
 
 internal class ActiveRecording(val token: String, val startedAt: Long)
