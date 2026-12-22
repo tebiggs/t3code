@@ -35,7 +35,8 @@ export function selectGitHubBaseRepository(input: {
       normalizedHost && isSshRemoteUrl(remote.url)
         ? (apiHostForSshAlias(normalizedHost) ?? normalizedHost)
         : normalizedHost;
-    if (remoteHost !== host || !owner || !name || rest.length > 0) return null;
+    if (remoteHost !== host) continue;
+    if (!owner || !name || rest.length > 0) return null;
     repositories.set(remote.name, { owner, name });
   }
   const marks = input.resolved
