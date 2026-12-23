@@ -68,7 +68,7 @@ describe("backgroundWorkNotification", () => {
       { kind: "command", label: "Deploy site", outcome: "failed", exitCode: 1 },
     ]);
     assert.deepEqual(notification, {
-      source: { kind: "command" },
+      source: { kind: "command", commandCount: 2 },
       outcome: "failed",
       summary:
         'Command "Wait for deploy" finished (exit 0) and command "Deploy site" failed (exit 1)',
