@@ -67,6 +67,7 @@ const relayConfiguration = (
   cloudMintPublicKey: "",
   managedEndpointBaseDomain: undefined,
   managedEndpointNamespace: undefined,
+  managedEndpointConnectorTokenKey: Redacted.make(""),
 });
 
 const unconfigured = PushHostFcm.of({ send: null, projectId: null });
