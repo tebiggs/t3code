@@ -41,7 +41,7 @@ internal class RecordingOverlay(
   private val context: Context,
   stopLabel: String,
   startedAt: Long,
-  onStop: () -> Unit,
+  onStop: () -> Unit
 ) {
   private val windowManager = context.getSystemService(WindowManager::class.java)
   private val chronometer = Chronometer(context).apply {
@@ -87,7 +87,10 @@ internal class RecordingOverlay(
   private val target = FrameLayout(context).apply {
     visibility = View.INVISIBLE
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-    addView(targetCircle, FrameLayout.LayoutParams(dp(TARGET_SIZE_DP), dp(TARGET_SIZE_DP), Gravity.CENTER))
+    addView(
+      targetCircle,
+      FrameLayout.LayoutParams(dp(TARGET_SIZE_DP), dp(TARGET_SIZE_DP), Gravity.CENTER)
+    )
   }
   private val targetParams =
     overlayParams(dp(TARGET_WINDOW_DP), WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE).apply {
@@ -135,7 +138,11 @@ internal class RecordingOverlay(
   }
 
   private fun updatePill() {
-    if (pillAttached && runCatching { windowManager.updateViewLayout(view, params) }.isFailure) remove()
+    if (pillAttached &&
+      runCatching { windowManager.updateViewLayout(view, params) }.isFailure
+    ) {
+      remove()
+    }
   }
 
   private fun pillSize() = OverlaySize(view.width, view.height)
@@ -194,7 +201,11 @@ internal class RecordingOverlay(
   }
 
   private fun dp(value: Int): Int =
-    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), context.resources.displayMetrics)
+    TypedValue.applyDimension(
+      TypedValue.COMPLEX_UNIT_DIP,
+      value.toFloat(),
+      context.resources.displayMetrics
+    )
       .roundToInt()
 
   /** Moves the pill with the finger; a touch that stays within the touch slop is a tap. */
