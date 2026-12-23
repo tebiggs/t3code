@@ -288,7 +288,9 @@ describe("RemoteOpenTargets", () => {
           username: "t3-user",
           extraAddresses: bridgeGateways,
         });
-        expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "t3-user" }]);
+        expect(targets).toEqual([
+          { kind: "mdns", host: "bb-1.local", username: "t3-user", sshd: true },
+        ]);
         expect(peakInFlight).toBeLessThanOrEqual(4);
         expect(dials).toBeLessThanOrEqual(4);
       }),
