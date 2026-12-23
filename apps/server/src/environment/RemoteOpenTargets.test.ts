@@ -103,10 +103,16 @@ const resolveTargets = (input: {
   readonly tunnelAddresses?: ReadonlyArray<string>;
   readonly extraAddresses?: ReadonlyArray<string>;
   readonly platform?: NodeJS.Platform;
+  readonly keepSshdMark?: boolean;
 }) => {
   const resolve = Effect.flatMap(RemoteOpenTargets.RemoteOpenTargets, (service) =>
     service.resolveTargets(),
   ).pipe(
+    // Upstream's cases expect exact targets without the fork's `sshd` mark. Dropping it
+    // here lets the cases upstream adds pass unedited; the fork's own case keeps it.
+    Effect.map((targets) =>
+      input.keepSshdMark === true ? targets : targets.map(({ sshd: _sshd, ...target }) => target),
+    ),
     Effect.provideService(HostProcess.Platform, input.platform ?? "linux"),
     Effect.provideService(HostProcess.Hostname, input.hostname),
     Effect.provideService(
@@ -153,6 +159,27 @@ const TAILSCALE_UP = { status: STATUS_UP, prefs: prefsJson({ RunSSH: false, Want
 const TAILSCALE_SSH = { status: STATUS_UP, prefs: prefsJson({ RunSSH: true, WantRunning: true }) };
 
 describe("RemoteOpenTargets", () => {
+  it.effect("marks targets as sshd-backed only when sshd accepts, not for Tailscale SSH", () =>
+    Effect.gen(function* () {
+      const input = { hostname: "bb-1", username: null, keepSshdMark: true };
+      const sshdTargets = yield* resolveTargets({
+        ...input,
+        sshd: { ipv4: true, ipv6: false, tailnet: true, lan: true },
+        tailscale: TAILSCALE_UP,
+      });
+      expect(sshdTargets).toEqual([
+        { kind: "tailscale", host: "bb-1.tail1234.ts.net", sshd: true },
+        { kind: "mdns", host: "bb-1.local", sshd: true },
+      ]);
+      const tailscaleSshTargets = yield* resolveTargets({
+        ...input,
+        sshd: { ipv4: false, ipv6: false },
+        tailscale: TAILSCALE_SSH,
+      });
+      expect(tailscaleSshTargets).toEqual([{ kind: "tailscale", host: "bb-1.tail1234.ts.net" }]);
+    }),
+  );
+
   it.effect.each([
     { binding: "LAN address only", ipv4: false, lan: true },
     { binding: "loopback only", ipv4: true, lan: false },
@@ -169,7 +196,7 @@ describe("RemoteOpenTargets", () => {
           username: "t3-user",
         });
         expect(targets).toEqual(
-          lan ? [{ kind: "mdns", host: "studio.local", username: "t3-user", sshd: true }] : [],
+          lan ? [{ kind: "mdns", host: "studio.local", username: "t3-user" }] : [],
         );
       }),
   );
@@ -222,24 +249,7 @@ describe("RemoteOpenTargets", () => {
         hostname: "bb-1",
         username: "t3-user",
       });
-      expect(targets).toEqual([
-        { kind: "mdns", host: "bb-1.local", username: "t3-user", sshd: true },
-      ]);
-    }),
-  );
-
-  it.effect("marks every target as sshd-backed when sshd accepts", () =>
-    Effect.gen(function* () {
-      const targets = yield* resolveTargets({
-        sshd: { ipv4: true, ipv6: false, tailnet: true, lan: true },
-        tailscale: TAILSCALE_UP,
-        hostname: "bb-1",
-        username: null,
-      });
-      expect(targets).toEqual([
-        { kind: "tailscale", host: "bb-1.tail1234.ts.net", sshd: true },
-        { kind: "mdns", host: "bb-1.local", sshd: true },
-      ]);
+      expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "t3-user" }]);
     }),
   );
 
@@ -253,9 +263,7 @@ describe("RemoteOpenTargets", () => {
         username: "t3-user",
         tunnelAddresses: [VPN_TUNNEL_ADDRESS],
       });
-      expect(targets).toEqual([
-        { kind: "mdns", host: "bb-1.local", username: "t3-user", sshd: true },
-      ]);
+      expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "t3-user" }]);
     }),
   );
 
@@ -288,9 +296,7 @@ describe("RemoteOpenTargets", () => {
           username: "t3-user",
           extraAddresses: bridgeGateways,
         });
-        expect(targets).toEqual([
-          { kind: "mdns", host: "bb-1.local", username: "t3-user", sshd: true },
-        ]);
+        expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "t3-user" }]);
         expect(peakInFlight).toBeLessThanOrEqual(4);
         expect(dials).toBeLessThanOrEqual(4);
       }),
