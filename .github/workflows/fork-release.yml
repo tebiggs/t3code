@@ -551,12 +551,29 @@ jobs:
         run: |
           set -euo pipefail
           notes="Fork build of [upstream ${UPSTREAM_TAG}](https://github.com/pingdotgg/t3code/releases/tag/${UPSTREAM_TAG}) plus the features in [FORK.md](https://github.com/${GH_REPO}/blob/${REF}/FORK.md), from ${REF}."
-          gh release create "v${VERSION}" release-assets/* \
-            --target "$REF" \
-            --prerelease \
-            --title "T3 Code v${VERSION} (fork)" \
-            --notes "$notes"
-          gh release view "v${VERSION}" --json assets --jq '.assets[].name' > published.txt
+          publish() {
+            gh release create "v${VERSION}" release-assets/* \
+              --target "$REF" \
+              --prerelease \
+              --title "T3 Code v${VERSION} (fork)" \
+              --notes "$notes"
+          }
+          # GitHub sometimes answers a release call with a 5xx. A failed create can leave a
+          # draft or a partial release behind, so each retry deletes it and starts again.
+          for attempt in 1 2 3 4; do
+            if publish; then break; fi
+            if [ "$attempt" = 4 ]; then
+              echo "::error::Publishing v${VERSION} failed 4 times."
+              exit 1
+            fi
+            echo "::warning::Publishing v${VERSION} failed on attempt ${attempt}; retrying."
+            sleep $((attempt * 20))
+            gh release delete "v${VERSION}" --yes --cleanup-tag || true
+          done
+          for attempt in 1 2 3; do
+            if gh release view "v${VERSION}" --json assets --jq '.assets[].name' > published.txt; then break; fi
+            sleep $((attempt * 10))
+          done
           for asset in release-assets/*; do
             grep -Fxq "${asset##*/}" published.txt || { echo "::error::Missing published asset: $asset"; exit 1; }
           done
