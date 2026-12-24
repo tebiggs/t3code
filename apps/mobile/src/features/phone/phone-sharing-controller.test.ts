@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import type { PhoneSharingRecord } from "../../persistence/mobile-preferences";
 import { PHONE_STILL_LISTED, type PhoneSharing } from "./phone-sharing";

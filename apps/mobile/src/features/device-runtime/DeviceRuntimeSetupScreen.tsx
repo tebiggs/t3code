@@ -1,12 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  AuthProvidersManageScope,
-  defaultInstanceIdForDriver,
-  isManagedDriverAllowed,
-  type EnvironmentId,
-  type ServerProvider,
-} from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import { defaultInstanceIdForDriver } from "@t3tools/contracts/providerInstance";
+import { isManagedDriverAllowed } from "@t3tools/contracts/managedPolicy";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { msg, T, useGT, useLocale, useMessages } from "gt-react-native";
@@ -41,7 +39,7 @@ import { useRemoteConnections } from "../../state/use-remote-environment-registr
 import { useAtomCommand } from "../../state/use-atom-command";
 import { runtimeConnectionErrorText } from "../connection/environmentStatusText";
 import { planProviderEnabledToggle } from "../settings/antigravity-setup";
-import { ProviderAccount } from "../settings/SettingsProviderAccountsRouteScreen";
+import { ProviderAccount } from "../settings/ProviderAccount";
 import { refreshPhoneProviders } from "../phone/phone-provider";
 import { SettingsScreen } from "../settings/components/SettingsScreen";
 import { SettingsSection } from "../settings/components/SettingsSection";
@@ -706,9 +704,7 @@ function PhoneProviders(
       );
     }
     if (driver === "codex")
-      return (
-        <ProviderAccount key={driver} environment={props} provider={provider} divider={false} />
-      );
+      return <ProviderAccount key={driver} environment={props} provider={provider} />;
     return (
       <LocalAccount
         key={driver}

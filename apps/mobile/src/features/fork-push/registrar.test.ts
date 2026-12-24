@@ -1,6 +1,6 @@
 import { vi } from "vite-plus/test";
 import { describe, expect, it } from "@effect/vitest";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 const mocks = vi.hoisted(() => ({
   secureStore: new Map<string, string>(),

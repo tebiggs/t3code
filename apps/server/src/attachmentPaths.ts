@@ -1,6 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- pure synchronous path containment helpers with no Effect context to yield Path from
 import * as NodePath from "node:path";
-import { isVideoAttachmentFileName } from "@t3tools/contracts";
+import { isVideoAttachmentFileName } from "@t3tools/contracts/chatAttachment";
 
 // Bump only the formats whose extracted text changed. The original .txt sidecar has no version suffix.
 const TEXT_VERSIONS = new Map([

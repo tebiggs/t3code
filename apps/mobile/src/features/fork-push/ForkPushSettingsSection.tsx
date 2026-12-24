@@ -1,4 +1,5 @@
-import type { EnvironmentId, ForkPushStatus } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ForkPushStatus } from "@t3tools/contracts/forkPush";
 import { useAtomValue } from "@effect/atom-react";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { msg, useGT, useMessages } from "gt-react-native";

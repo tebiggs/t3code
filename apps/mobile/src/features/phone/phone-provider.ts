@@ -1,11 +1,9 @@
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthProvidersManageScope,
-  defaultInstanceIdForDriver,
-  type EnvironmentId,
-  type ServerProvider,
-} from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import { defaultInstanceIdForDriver } from "@t3tools/contracts/providerInstance";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-react-native";
 
 import { m } from "../../i18n/forkMessages";

@@ -1,13 +1,12 @@
 import {
   defaultInstanceIdForDriver,
-  PROVIDER_DISPLAY_NAMES,
-  type EnvironmentId,
   type ProviderDriverKind,
   type ProviderInstanceId,
-  type ServerConfig,
-  type ServerProvider,
-  type ServerSelfUpdateCapability,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerConfig, ServerProvider } from "@t3tools/contracts/server";
+import type { ServerSelfUpdateCapability } from "@t3tools/contracts/environment";
 import {
   CLI_RELEASES_PAGE_URL,
   cliReleaseChannelOf,
@@ -17,8 +16,10 @@ import {
 } from "@t3tools/shared/cliRelease";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import * as Effect from "effect/Effect";
-import { HttpClient, HttpClientResponse } from "effect/http";
-import { Atom, type AtomRegistry } from "effect/reactivity";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Schema from "effect/Schema";
 import { mSource, msg, part, plural, type M, type Msg } from "gt-i18n";
 

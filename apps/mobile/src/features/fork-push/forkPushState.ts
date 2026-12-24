@@ -2,7 +2,7 @@ import {
   createEnvironmentRpcCommand,
   createEnvironmentRpcQueryAtomFamily,
 } from "@t3tools/client-runtime/state/runtime";
-import { FORK_PUSH_WS_METHODS } from "@t3tools/contracts";
+import { FORK_PUSH_WS_METHODS } from "@t3tools/contracts/forkPush";
 import * as Effect from "effect/Effect";
 
 import { connectionAtomRuntime } from "../../connection/runtime";

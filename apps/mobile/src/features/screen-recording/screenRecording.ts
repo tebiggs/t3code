@@ -1,7 +1,7 @@
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
+import * as Atom from "effect/reactivity/Atom";
 import { requestRecordingPermissionsAsync } from "expo-audio";
 import { getMessages, msg } from "gt-react-native";
 import { PermissionsAndroid, Platform } from "react-native";
