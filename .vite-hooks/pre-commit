@@ -1,1 +1,2 @@
+.github/fork/fmt-fallback.sh --needed && exec .github/fork/fmt-fallback.sh
 vp staged
