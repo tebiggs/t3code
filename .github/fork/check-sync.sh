@@ -52,10 +52,13 @@ use_node() {
 
 fetch_bases() {
   local tag
+  local -a depth=()
+  # A depth limit would cut the history of a full clone.
+  [[ "$(git rev-parse --is-shallow-repository)" == false ]] || depth=(--depth=1)
   tag="$(tr -d '[:space:]' < .github/fork/upstream-tag)"
-  git fetch --quiet --no-tags --depth=1 https://github.com/pingdotgg/t3code.git "refs/tags/$tag"
+  git fetch --quiet --no-tags "${depth[@]}" https://github.com/pingdotgg/t3code.git "refs/tags/$tag"
   upstream="$(git rev-parse FETCH_HEAD)"
-  git fetch --quiet --no-tags --depth=1 https://github.com/tebiggs/t3code.git refs/heads/main
+  git fetch --quiet --no-tags "${depth[@]}" https://github.com/tebiggs/t3code.git refs/heads/main
   main="$(git rev-parse FETCH_HEAD)"
 }
 

@@ -111,3 +111,6 @@ adds the feature, and remove it in the PR that drops the feature.
   `apps/mobile/modules/t3-screen-recording/`, `apps/mobile/src/features/screen-recording/`,
   `apps/mobile/src/native/screenRecording.ts`,
   `apps/mobile/src/features/threads/ComposerAttachmentButton.tsx`.
+- #117 Commits work on an x64 Linux CPU without AVX, where vp's formatter and linter crash,
+  and one script runs the fork's CI checks before a sync is pushed: `.vite-hooks/pre-commit`,
+  `.github/fork/fmt-fallback.sh`, `.github/fork/check-sync.sh`.
