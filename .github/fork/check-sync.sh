@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Runs what fork-release.yml runs on a pull request, plus a format check, and
+# stops at the first failure. Keep the steps the same as that workflow's
+# `checks` and `bundle` jobs.
+#
+#   anchor --remote --type large .github/fork/check-sync.sh
+#
+# Uncommitted changes count. The lint step runs out of memory in the default
+# 8 GB sandbox. The script needs a CPU with AVX, because oxfmt and oxlint do. It
+# refuses to run without one: the lint step also reports the type errors,
+# so a run that skipped it would miss what fails most often.
+
+set -Eeuo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+
+if .github/fork/fmt-fallback.sh --needed; then
+  echo "check-sync: this CPU has no AVX. Run: anchor --remote --type large .github/fork/check-sync.sh" >&2
+  exit 2
+fi
+
+# vp is a workspace dependency and is often not installed globally.
+export PATH="$PWD/node_modules/.bin:$PATH"
+
+step=setup
+trap 'code=$?; ((code == 0)) || echo "check-sync: FAILED at: $step (exit $code, after ${SECONDS}s)" >&2' EXIT
+
+run() {
+  local name="$1" start=$SECONDS
+  shift
+  step="$name"
+  echo "check-sync: $name"
+  "$@"
+  echo "check-sync: $name passed in $((SECONDS - start))s"
+}
+
+# The tests need the Node.js version CI uses, which the sandbox does not have.
+use_node() {
+  local version name dir
+  version="v$(node -p 'require("./package.json").engines.node')"
+  [[ "$(node --version)" == "$version" ]] && return
+  name="node-$version-linux-x64"
+  dir="$HOME/.cache/check-sync"
+  if [[ ! -x "$dir/$name/bin/node" ]]; then
+    mkdir -p "$dir"
+    curl -fsSL --retry 3 -o "$dir/$name.tar.xz" "https://nodejs.org/dist/$version/$name.tar.xz"
+    curl -fsSL --retry 3 "https://nodejs.org/dist/$version/SHASUMS256.txt" |
+      grep " $name.tar.xz\$" | (cd "$dir" && sha256sum --check --quiet)
+    tar -xJf "$dir/$name.tar.xz" -C "$dir"
+  fi
+  export PATH="$dir/$name/bin:$PATH"
+}
+
+fetch_bases() {
+  local tag
+  local -a depth=()
+  # A depth limit would cut the history of a full clone.
+  [[ "$(git rev-parse --is-shallow-repository)" == false ]] || depth=(--depth=1)
+  tag="$(tr -d '[:space:]' < .github/fork/upstream-tag)"
+  git fetch --quiet --no-tags "${depth[@]}" https://github.com/pingdotgg/t3code.git "refs/tags/$tag"
+  upstream="$(git rev-parse FETCH_HEAD)"
+  git fetch --quiet --no-tags "${depth[@]}" https://github.com/tebiggs/t3code.git refs/heads/main
+  main="$(git rev-parse FETCH_HEAD)"
+}
+
+# Tracked and new files that differ from the given commit.
+changed_from() {
+  git diff --name-only --no-renames --diff-filter=d "$1"
+  git ls-files --others --exclude-standard
+}
+
+# Only the files this change wrote by hand: those that match neither upstream
+# nor the fork's main. CI has no format check, so main can hold older problems.
+format() {
+  local -a files
+  mapfile -t files < <(comm -12 <(changed_from "$upstream" | sort) <(changed_from "$main" | sort))
+  if ((${#files[@]})); then
+    vp fmt --check --no-error-on-unmatched-pattern "${files[@]}" && return
+    echo "check-sync: to fix a file, run: anchor --remote --fetch <file> -- node_modules/.bin/vp fmt <file>" >&2
+    return 1
+  else
+    echo "check-sync: no files to format"
+  fi
+}
+
+build_libraries() {
+  pkg-config --exists libsecret-1 2> /dev/null && return
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq libsecret-1-dev pkg-config > /dev/null
+}
+
+# The test files the fork changes, and the tests beside source files it changes.
+fork_tests() {
+  local file dir rel base candidate package files
+  local -a candidates
+  local -A tests=([apps/server]=" src/provider/AgentContextBudget.test.ts")
+  while read -r file; do
+    [[ "$file" =~ ^((apps|packages)/[^/]+|scripts)/(.+)$ ]] || continue
+    dir="${BASH_REMATCH[1]}"
+    rel="${BASH_REMATCH[3]}"
+    if [[ "$rel" =~ \.test\.tsx?$ ]]; then
+      candidates=("$rel")
+    else
+      base="${rel%.*}"
+      candidates=("$base.test.ts" "$base.test.tsx" "$base.browser.test.ts" "$base.browser.test.tsx")
+    fi
+    for candidate in "${candidates[@]}"; do
+      if [[ -f "$dir/$candidate" ]]; then
+        tests[$dir]+=" $candidate"
+      fi
+    done
+  done < <(changed_from "$upstream")
+
+  for dir in "${!tests[@]}"; do
+    package="$(node -p 'require(process.argv[1]).name' "./$dir/package.json")"
+    files="$(tr ' ' '\n' <<< "${tests[$dir]}" | sort -u | xargs)"
+    step="fork tests in $package"
+    case "$package" in
+      @t3tools/web) node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium ;;
+      t3) node apps/server/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium ;;
+    esac
+    # shellcheck disable=SC2086 # one argument per test file
+    vp run --filter "$package" test $files
+  done
+}
+
+bundle() {
+  local name
+  for name in T3CODE_CLERK_PUBLISHABLE_KEY T3CODE_CLERK_JWT_TEMPLATE \
+    T3CODE_CLERK_CLI_OAUTH_CLIENT_ID T3CODE_RELAY_URL; do
+    export "$name=$(sed -n "s/^$name=//p" .env.example)"
+  done
+  T3CODE_TELEMETRY_CHANNEL=dev vp run build:desktop
+}
+
+run "Node.js version" use_node
+run "install dependencies" pnpm install --frozen-lockfile
+run "fetch upstream's tag and the fork's main" fetch_bases
+run "format" format
+run "i18n catalogs" vp run i18n:check
+run "Electron runtime" vp run --filter @t3tools/desktop ensure:electron
+run "typecheck and lint" vp exec effect-tsgo vp check --no-fmt
+run "browser secret helper build libraries" build_libraries
+run "fork tests" fork_tests
+run "JS bundle" bundle
+echo "check-sync: all checks passed in ${SECONDS}s"
