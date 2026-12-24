@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-# Runs what fork-release.yml runs on a pull request, plus the format check, and
+# Runs what fork-release.yml runs on a pull request, plus a format check, and
 # stops at the first failure. Keep the steps the same as that workflow's
 # `checks` and `bundle` jobs.
 #
-#   anchor --remote .github/fork/check-sync.sh
+#   anchor --remote --type large .github/fork/check-sync.sh
 #
-# Uncommitted changes count. It needs a CPU with AVX, because oxfmt and oxlint
-# do. It refuses to run without one: the lint step also reports the type errors,
+# Uncommitted changes count. The lint step runs out of memory in the default
+# 8 GB sandbox. The script needs a CPU with AVX, because oxfmt and oxlint do. It
+# refuses to run without one: the lint step also reports the type errors,
 # so a run that skipped it would miss what fails most often.
 
 set -Eeuo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 if .github/fork/fmt-fallback.sh --needed; then
-  echo "check-sync: this CPU has no AVX. Run: anchor --remote .github/fork/check-sync.sh" >&2
+  echo "check-sync: this CPU has no AVX. Run: anchor --remote --type large .github/fork/check-sync.sh" >&2
   exit 2
 fi
 
@@ -21,15 +22,61 @@ fi
 export PATH="$PWD/node_modules/.bin:$PATH"
 
 step=setup
-trap 'echo "check-sync: FAILED at: $step (after ${SECONDS}s)" >&2' ERR
+trap 'code=$?; ((code == 0)) || echo "check-sync: FAILED at: $step (exit $code, after ${SECONDS}s)" >&2' EXIT
 
 run() {
-  step="$1"
+  local name="$1" start=$SECONDS
   shift
-  local start=$SECONDS
-  echo "check-sync: $step"
+  step="$name"
+  echo "check-sync: $name"
   "$@"
-  echo "check-sync: $step passed in $((SECONDS - start))s"
+  echo "check-sync: $name passed in $((SECONDS - start))s"
+}
+
+# The tests need the Node.js version CI uses, which the sandbox does not have.
+use_node() {
+  local version name dir
+  version="v$(node -p 'require("./package.json").engines.node')"
+  [[ "$(node --version)" == "$version" ]] && return
+  name="node-$version-linux-x64"
+  dir="$HOME/.cache/check-sync"
+  if [[ ! -x "$dir/$name/bin/node" ]]; then
+    mkdir -p "$dir"
+    curl -fsSL --retry 3 -o "$dir/$name.tar.xz" "https://nodejs.org/dist/$version/$name.tar.xz"
+    curl -fsSL --retry 3 "https://nodejs.org/dist/$version/SHASUMS256.txt" |
+      grep " $name.tar.xz\$" | (cd "$dir" && sha256sum --check --quiet)
+    tar -xJf "$dir/$name.tar.xz" -C "$dir"
+  fi
+  export PATH="$dir/$name/bin:$PATH"
+}
+
+fetch_bases() {
+  local tag
+  tag="$(tr -d '[:space:]' < .github/fork/upstream-tag)"
+  git fetch --quiet --no-tags --depth=1 https://github.com/pingdotgg/t3code.git "refs/tags/$tag"
+  upstream="$(git rev-parse FETCH_HEAD)"
+  git fetch --quiet --no-tags --depth=1 https://github.com/tebiggs/t3code.git refs/heads/main
+  main="$(git rev-parse FETCH_HEAD)"
+}
+
+# Tracked and new files that differ from the given commit.
+changed_from() {
+  git diff --name-only --no-renames --diff-filter=d "$1"
+  git ls-files --others --exclude-standard
+}
+
+# Only the files this change wrote by hand: those that match neither upstream
+# nor the fork's main. CI has no format check, so main can hold older problems.
+format() {
+  local -a files
+  mapfile -t files < <(comm -12 <(changed_from "$upstream" | sort) <(changed_from "$main" | sort))
+  if ((${#files[@]})); then
+    vp fmt --check --no-error-on-unmatched-pattern "${files[@]}" && return
+    echo "check-sync: to fix a file, run: anchor --remote --fetch <file> -- node_modules/.bin/vp fmt <file>" >&2
+    return 1
+  else
+    echo "check-sync: no files to format"
+  fi
 }
 
 build_libraries() {
@@ -40,10 +87,8 @@ build_libraries() {
 
 # The test files the fork changes, and the tests beside source files it changes.
 fork_tests() {
-  local tag file dir rel base candidate package files
+  local file dir rel base candidate package files
   local -a candidates
-  tag="$(tr -d '[:space:]' < .github/fork/upstream-tag)"
-  git fetch --quiet --no-tags --depth=1 https://github.com/pingdotgg/t3code.git "refs/tags/$tag"
   local -A tests=([apps/server]=" src/provider/AgentContextBudget.test.ts")
   while read -r file; do
     [[ "$file" =~ ^((apps|packages)/[^/]+|scripts)/(.+)$ ]] || continue
@@ -60,7 +105,7 @@ fork_tests() {
         tests[$dir]+=" $candidate"
       fi
     done
-  done < <(git diff --name-only FETCH_HEAD && git ls-files --others --exclude-standard)
+  done < <(changed_from "$upstream")
 
   for dir in "${!tests[@]}"; do
     package="$(node -p 'require(process.argv[1]).name' "./$dir/package.json")"
@@ -84,8 +129,10 @@ bundle() {
   T3CODE_TELEMETRY_CHANNEL=dev vp run build:desktop
 }
 
+run "Node.js version" use_node
 run "install dependencies" pnpm install --frozen-lockfile
-run "format" vp fmt --check
+run "fetch upstream's tag and the fork's main" fetch_bases
+run "format" format
 run "i18n catalogs" vp run i18n:check
 run "Electron runtime" vp run --filter @t3tools/desktop ensure:electron
 run "typecheck and lint" vp exec effect-tsgo vp check --no-fmt

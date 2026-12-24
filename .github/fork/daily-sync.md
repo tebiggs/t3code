@@ -11,8 +11,10 @@ Hard rules:
   `pingdotgg/t3code`. PRs go to the fork: `gh pr create --repo tebiggs/t3code --base main`.
 - Never force-push, and never push to `main` except through `sync.sh`.
 - Merge a PR only as "Merging this task's PRs" allows.
-- Follow the host's own instructions for installs, typechecks and tests, and
-  run only the targeted ones you need. CI on the PR runs the rest.
+- Follow the host's own instructions for installs, typechecks and tests.
+- Before you commit a change for a PR, stage it and run
+  `anchor --remote --type large .github/fork/check-sync.sh`. It runs CI's checks.
+  Fix what it reports and rerun it until it passes, then commit, push and open the PR.
 - After opening a PR, register it with `link_pull_request`.
 
 ## Merging this task's PRs
