@@ -1,8 +1,4 @@
-import {
-  defaultInstanceIdForDriver,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-} from "@t3tools/contracts/providerInstance";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerConfig, ServerProvider } from "@t3tools/contracts/server";
@@ -24,6 +20,7 @@ import * as Schema from "effect/Schema";
 import { mSource, msg, part, plural, type M, type Msg } from "gt-i18n";
 
 import { managedNightlyDeniedMessage, managedUpdatesDenial } from "./contractLabels.ts";
+import { providerUpdateTargets } from "./providerUpdateAll.ts";
 import { runAtomCommand, type AtomCommand } from "./state/runtime.ts";
 import type { ServerUpdateState } from "./state/server.ts";
 
@@ -115,87 +112,17 @@ export interface FleetUpdatePlan {
 
 const UPDATE_ON_THAT_MACHINE = msg("update T3 Code on that machine");
 
-function isProviderUpdateCandidate(provider: ServerProvider): provider is ServerProvider & {
-  readonly versionAdvisory: NonNullable<ServerProvider["versionAdvisory"]> & {
-    readonly status: "behind_latest";
-    readonly latestVersion: string;
-  };
-} {
-  return (
-    provider.enabled &&
-    provider.installed &&
-    provider.availability !== "unavailable" &&
-    provider.compatibilityAdvisory?.latestVersionStatus !== "broken" &&
-    provider.compatibilityAdvisory?.latestVersionStatus !== "unsupported" &&
-    provider.versionAdvisory?.status === "behind_latest" &&
-    provider.versionAdvisory.latestVersion !== null
-  );
-}
-
-function chooseRepresentativeProvider(
-  current: ServerProvider | undefined,
-  candidate: ServerProvider,
-): ServerProvider {
-  if (current === undefined) return candidate;
-  const defaultInstanceId = defaultInstanceIdForDriver(candidate.driver);
-  if (candidate.instanceId === defaultInstanceId) return candidate;
-  if (current.instanceId === defaultInstanceId) return current;
-  return candidate.checkedAt.localeCompare(current.checkedAt) >= 0 ? candidate : current;
-}
-
-function canOneClickUpdateDriver(
-  driver: ProviderDriverKind,
-  providers: ReadonlyArray<ServerProvider>,
-): boolean {
-  const driverProviders = providers.filter((provider) => provider.driver === driver);
-  if (driverProviders.length === 0) return false;
-  // A null command is an installer T3 Code runs itself, such as a managed runtime.
-  const updateCommands = new Set<string | null>();
-  for (const provider of driverProviders) {
-    if (!isProviderUpdateCandidate(provider)) continue;
-    if (provider.versionAdvisory.canUpdate !== true) return false;
-    updateCommands.add(provider.versionAdvisory.updateCommand);
-  }
-  return updateCommands.size === 1;
-}
-
-/** Updatable providers on one machine, deduplicated by driver and eligible for one-tap update. */
+/** The providers "Update all" would update on one machine, with what the fleet sheet shows. */
 function collectFleetProviderUpdateCandidates(
   providers: ReadonlyArray<ServerProvider>,
 ): ReadonlyArray<FleetProviderUpdateCandidate> {
-  const representativeByDriver = new Map<
-    ProviderDriverKind,
-    ReturnType<typeof isProviderUpdateCandidate> extends boolean ? ServerProvider : never
-  >();
-  for (const provider of providers) {
-    if (!isProviderUpdateCandidate(provider)) continue;
-    representativeByDriver.set(
-      provider.driver,
-      chooseRepresentativeProvider(representativeByDriver.get(provider.driver), provider),
-    );
-  }
-  const candidates: FleetProviderUpdateCandidate[] = [];
-  for (const provider of representativeByDriver.values()) {
-    const isActive =
-      provider.updateState?.status === "queued" || provider.updateState?.status === "running";
-    if (
-      isActive ||
-      provider.versionAdvisory?.canUpdate !== true ||
-      provider.versionAdvisory.latestVersion === null ||
-      !canOneClickUpdateDriver(provider.driver, providers)
-    ) {
-      continue;
-    }
-    candidates.push({
-      driver: provider.driver,
-      instanceId: provider.instanceId,
-      displayName:
-        PROVIDER_DISPLAY_NAMES[provider.driver] ?? provider.displayName ?? provider.driver,
-      currentVersion: provider.version,
-      latestVersion: provider.versionAdvisory.latestVersion,
-    });
-  }
-  return candidates;
+  return providerUpdateTargets(providers).map((provider) => ({
+    driver: provider.driver,
+    instanceId: provider.instanceId,
+    displayName: PROVIDER_DISPLAY_NAMES[provider.driver] ?? provider.displayName ?? provider.driver,
+    currentVersion: provider.version,
+    latestVersion: provider.versionAdvisory.latestVersion,
+  }));
 }
 
 function managedMachineUpdateDenial(
