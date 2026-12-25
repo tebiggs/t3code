@@ -295,7 +295,6 @@ jobs:
       resource_key: linux-x64
       cli_archive: true
       artifact_retention_days: 3
-      save_pnpm_store: false
 
   # The arm64 server archive is what the Android app's phone setup installs on
   # the phone. node-pty compiles from source there, so it builds on arm64 hardware.
@@ -326,7 +325,6 @@ jobs:
       resource_key: linux-arm64
       cli_archive: true
       artifact_retention_days: 3
-      save_pnpm_store: ${{ github.ref == 'refs/heads/main' }}
 
   windows:
     name: Windows x64
@@ -358,7 +356,6 @@ jobs:
       resource_key: win32-x64
       cli_archive: true
       artifact_retention_days: 3
-      save_pnpm_store: false
 
   android:
     name: Android APK
