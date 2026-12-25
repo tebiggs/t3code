@@ -87,9 +87,9 @@ fail() { echo "emu: $1" >&2; exit 1; }
 
 # Retries a command every second until it succeeds.
 wait_for() {
-  local seconds=$1 what=$2
+  local seconds=$1 what=$2 deadline=$((SECONDS + $1))
   shift 2
-  for ((i = 0; i < seconds; i++)); do
+  while ((SECONDS < deadline)); do
     "$@" > /dev/null 2>&1 && return 0
     sleep 1
   done
@@ -106,7 +106,7 @@ use_node() {
   dir="$HOME/.cache/check-sync"
   if [[ ! -x "$dir/$name/bin/node" ]]; then
     mkdir -p "$dir"
-    curl -fsSL --retry 3 -o "$dir/$name.tar.xz" "https://nodejs.org/dist/$version/$name.tar.xz"
+    curl -fsSL --retry 3 --max-time 300 -o "$dir/$name.tar.xz" "https://nodejs.org/dist/$version/$name.tar.xz"
     curl -fsSL --retry 3 "https://nodejs.org/dist/$version/SHASUMS256.txt" |
       grep " $name.tar.xz\$" | (cd "$dir" && sha256sum --check --quiet)
     tar -xJf "$dir/$name.tar.xz" -C "$dir"
@@ -203,7 +203,7 @@ if ((${#links[@]})); then
   in_app 'rm -f files/t3-showcase-scene files/t3-showcase-ready'
   adb logcat -b main -c
   launch
-  app_running() { adb logcat -d -s ReactNativeJS | grep -q 'Running "main"'; }
+  app_running() { adb logcat -d -s ReactNativeJS | grep 'Running "main"'; }
   wait_for 120 "the app to restart" app_running
   sleep 8
   for link in "${links[@]}"; do
