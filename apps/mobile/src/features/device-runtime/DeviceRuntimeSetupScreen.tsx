@@ -38,7 +38,7 @@ import { useEnvironmentScope } from "../../state/session";
 import { useRemoteConnections } from "../../state/use-remote-environment-registry";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { runtimeConnectionErrorText } from "../connection/environmentStatusText";
-import { planProviderEnabledToggle } from "../settings/antigravity-setup";
+import { planProviderEnabledToggle } from "./provider-enabled-toggle";
 import { ProviderAccount } from "../settings/ProviderAccount";
 import { refreshPhoneProviders } from "../phone/phone-provider";
 import { SettingsScreen } from "../settings/components/SettingsScreen";

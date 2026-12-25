@@ -58,8 +58,7 @@ adds the feature, and remove it in the PR that drops the feature.
   `apps/mobile/modules/t3-device-runtime/`,
   `apps/mobile/src/features/device-runtime/`,
   `apps/mobile/src/features/phone/`,
-  `apps/mobile/src/persistence/mobile-preferences.ts` (`phoneServer`),
-  `apps/mobile/src/features/settings/antigravity-setup.ts` (`planProviderEnabledToggle`).
+  `apps/mobile/src/persistence/mobile-preferences.ts` (`phoneServer`).
 - #18 Temporary mobile fix, to retire when upstream covers it. Mobile hides
   delivered messages once their page leaves the loaded history,
   even without a sequence number: `apps/mobile/src/state/acknowledged-thread-messages.ts`,
