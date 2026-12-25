@@ -5,6 +5,14 @@ description: Test T3 Code's native iOS and Android app through its Device panel 
 
 # Test T3 Mobile
 
+On Tim's pylon2 box, take Android screenshots with this command from the repository root, not with
+the steps below. It uses sample data. `bash emu/check.sh --help` lists its scenes and deep links.
+For several runs, open `anchor lease --type large --kvm` first and run `anchor release` at the end.
+
+```bash
+rm -rf emu/out && anchor --type large --kvm --fetch emu/out -- bash emu/check.sh
+```
+
 ## Open the device
 
 Call `device_list`, then `device_open` with the selected host and device IDs.

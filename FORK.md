@@ -112,3 +112,6 @@ adds the feature, and remove it in the PR that drops the feature.
 - #117 Commits work on an x64 Linux CPU without AVX, where vp's formatter and linter crash,
   and one script runs the fork's CI checks before a sync is pushed: `.vite-hooks/pre-commit`,
   `.github/fork/fmt-fallback.sh`, `.github/fork/check-sync.sh`.
+- #122 One script builds the mobile app, opens it on an Android emulator with sample data and takes
+  screenshots, using upstream's store screenshot servers and scenes: `emu/`,
+  `.agents/skills/test-t3-mobile/SKILL.md`, `scripts/mobile-showcase.ts` (exports it imports).
