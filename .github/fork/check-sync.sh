@@ -25,10 +25,15 @@ export PATH="$PWD/node_modules/.bin:$PATH"
 step=setup
 trap 'code=$?; ((code == 0)) || echo "check-sync: FAILED at: $step (exit $code, after ${SECONDS}s)" >&2' EXIT
 
+# A sandbox can replace its home directory while the script runs. The old working
+# directory then has another path, and Vitest fails when it sees both paths.
+reenter() { cd "$PWD"; }
+
 run() {
   local name="$1" start=$SECONDS
   shift
   step="$name"
+  reenter
   echo "check-sync: $name"
   "$@"
   echo "check-sync: $name passed in $((SECONDS - start))s"
@@ -137,6 +142,7 @@ fork_tests() {
     package="$(node -p 'require(process.argv[1]).name' "./$dir/package.json")"
     files="$(tr ' ' '\n' <<< "${tests[$dir]}" | sort -u | xargs)"
     step="fork tests in $package"
+    reenter
     case "$package" in
       @t3tools/web) node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium ;;
       t3) node apps/server/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium ;;
