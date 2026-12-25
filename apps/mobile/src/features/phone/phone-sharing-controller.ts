@@ -1,4 +1,5 @@
-import type { EnvironmentId, EnvironmentSharingMode } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentSharingMode } from "@t3tools/contracts/environmentHttp";
 import { msg } from "gt-react-native";
 
 import { m } from "../../i18n/forkMessages";

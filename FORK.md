@@ -58,15 +58,14 @@ adds the feature, and remove it in the PR that drops the feature.
   `apps/mobile/modules/t3-device-runtime/`,
   `apps/mobile/src/features/device-runtime/`,
   `apps/mobile/src/features/phone/`,
-  `apps/mobile/src/persistence/mobile-preferences.ts` (`phoneServer`).
+  `apps/mobile/src/persistence/mobile-preferences.ts` (`phoneServer`),
+  `apps/mobile/src/features/settings/antigravity-setup.ts` (`planProviderEnabledToggle`).
 - #18 Temporary mobile fix, to retire when upstream covers it. Mobile hides
   delivered messages once their page leaves the loaded history,
   even without a sequence number: `apps/mobile/src/state/acknowledged-thread-messages.ts`,
   `packages/client-runtime/src/state/threadState.ts`.
 - #23 Private GitHub PR uploads can use signed URLs after a 404:
   `packages/source-control-github/src/server/gitHubMediaFetch.ts`.
-- #82 Mobile manages Antigravity setup and installation from provider settings:
-  `apps/mobile/src/features/settings/antigravity-setup.ts`.
 - #19 The phone's server can be shared with the user's other devices through
   T3 Connect: the app installs cloudflared in the phone's Ubuntu and links the
   server with its own T3 Connect sign-in. View only or Full control sets what the

@@ -31,12 +31,12 @@ import {
   AuthEnvironmentMaintainScope,
   AuthOrchestrationReadScope,
   AuthProvidersManageScope,
-  PROVIDER_DISPLAY_NAMES,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { CliReleaseChannel } from "@t3tools/shared/cliRelease";
 import * as Effect from "effect/Effect";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 
 import { connectionAtomRuntime } from "../../connection/runtime.ts";

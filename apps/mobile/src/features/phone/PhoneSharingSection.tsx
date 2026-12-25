@@ -4,11 +4,11 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import {
   formatConnectReachable,
-  type EnvironmentId,
   type EnvironmentSharingMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/environmentHttp";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import { useCallback, useRef, useState } from "react";
 import { View } from "react-native";

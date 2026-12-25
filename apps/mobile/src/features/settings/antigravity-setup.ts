@@ -1,14 +1,15 @@
+import { isManagedSettingPath, type ManagedPolicySummary } from "@t3tools/contracts/managedPolicy";
 import {
-  isManagedSettingPath,
   providerInstanceConfigEnabledFlag,
   resolveProviderInstanceEnabled,
-  type ManagedPolicySummary,
-  type ProviderInstallState,
-  type ProviderInstanceConfig,
-  type ProviderInstanceMutation,
-  type ServerProvider,
   type ServerSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import type { ProviderInstallState } from "@t3tools/contracts/providerSetup";
+import type {
+  ProviderInstanceConfig,
+  ProviderInstanceMutation,
+} from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 export type AntigravityInstallAction =
   | "install"

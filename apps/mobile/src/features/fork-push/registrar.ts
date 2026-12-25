@@ -1,4 +1,5 @@
-import type { EnvironmentId, ForkPushDeviceRegistration } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ForkPushDeviceRegistration } from "@t3tools/contracts/forkPush";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import * as SecureStore from "expo-secure-store";

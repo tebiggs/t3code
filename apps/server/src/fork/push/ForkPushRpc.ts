@@ -1,4 +1,8 @@
-import { FORK_PUSH_WS_METHODS, ForkPushError, type ForkPushStatus } from "@t3tools/contracts";
+import {
+  FORK_PUSH_WS_METHODS,
+  ForkPushError,
+  type ForkPushStatus,
+} from "@t3tools/contracts/forkPush";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

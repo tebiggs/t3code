@@ -3,11 +3,9 @@ import {
   threadRuntimeIsActive,
   type ThreadRuntimeSummary,
 } from "@t3tools/client-runtime/state/models";
-import type {
-  EnvironmentId,
-  ExecutionEnvironmentPlatformOs,
-  TerminalSessionSnapshot,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ExecutionEnvironmentPlatformOs } from "@t3tools/contracts/environment";
+import type { TerminalSessionSnapshot } from "@t3tools/contracts/terminal";
 import { msg } from "gt-react-native";
 
 import { m } from "../../i18n/forkMessages";

@@ -3,7 +3,7 @@ import type {
   EnvironmentCloudLinkStateResult,
   EnvironmentConnectReachability,
   EnvironmentSharingMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/environmentHttp";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";

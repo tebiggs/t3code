@@ -1,4 +1,4 @@
-import { AuthAdministrativeClientScopes } from "@t3tools/contracts";
+import { AuthAdministrativeClientScopes } from "@t3tools/contracts/auth";
 import { requireOptionalNativeModule, type NativeModule } from "expo";
 import { msg } from "gt-react-native";
 import { useCallback, useEffect, useState } from "react";

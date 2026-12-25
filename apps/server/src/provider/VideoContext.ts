@@ -12,10 +12,8 @@ import * as Option from "effect/Option";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import {
-  DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-  isVideoAttachmentFileName,
-} from "@t3tools/contracts";
+import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS } from "@t3tools/contracts/speech";
+import { isVideoAttachmentFileName } from "@t3tools/contracts/chatAttachment";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   VIDEO_CONTEXT_MAX_FRAMES,
