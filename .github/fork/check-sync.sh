@@ -4,6 +4,7 @@
 # `checks` and `bundle` jobs.
 #
 #   anchor --remote --type large .github/fork/check-sync.sh
+#   .github/fork/check-sync.sh --workflows   checks only the workflow files, on any x64 CPU
 #
 # Uncommitted changes count. The lint step runs out of memory in the default
 # 8 GB sandbox. The script needs a CPU with AVX, because oxfmt and oxlint do. It
@@ -13,7 +14,7 @@
 set -Eeuo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
-if .github/fork/fmt-fallback.sh --needed; then
+if [[ "${1:-}" != --workflows ]] && .github/fork/fmt-fallback.sh --needed; then
   echo "check-sync: this CPU has no AVX. Run: anchor --remote --type large .github/fork/check-sync.sh" >&2
   exit 2
 fi
@@ -24,10 +25,15 @@ export PATH="$PWD/node_modules/.bin:$PATH"
 step=setup
 trap 'code=$?; ((code == 0)) || echo "check-sync: FAILED at: $step (exit $code, after ${SECONDS}s)" >&2' EXIT
 
+# A sandbox can replace its home directory while the script runs. The old working
+# directory then has another path, and Vitest fails when it sees both paths.
+reenter() { cd "$PWD"; }
+
 run() {
   local name="$1" start=$SECONDS
   shift
   step="$name"
+  reenter
   echo "check-sync: $name"
   "$@"
   echo "check-sync: $name passed in $((SECONDS - start))s"
@@ -48,6 +54,28 @@ use_node() {
     tar -xJf "$dir/$name.tar.xz" -C "$dir"
   fi
   export PATH="$dir/$name/bin:$PATH"
+}
+
+# Checks the two workflow files GitHub runs in the fork, mainly that
+# fork-release.yml passes only inputs release-desktop.yml has. GitHub refuses to
+# start a workflow that breaks this, so the PR would get no checks. Upstream's
+# other workflows are disabled here, and release.yml uses syntax this actionlint
+# rejects. If release-desktop.yml adopts such syntax, raise the version below.
+ACTIONLINT_VERSION=1.7.12
+ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+
+workflows() {
+  local dir="$HOME/.cache/check-sync/actionlint-$ACTIONLINT_VERSION"
+  if [[ ! -x "$dir/actionlint" ]]; then
+    mkdir -p "$dir"
+    curl -fsSL --retry 3 -o "$dir/actionlint.tar.gz" \
+      "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+    sha256sum --check --quiet <<< "$ACTIONLINT_SHA256  $dir/actionlint.tar.gz"
+    tar -xzf "$dir/actionlint.tar.gz" -C "$dir" actionlint
+  fi
+  # Without shellcheck and pyflakes, the result does not depend on what is installed.
+  "$dir/actionlint" -oneline -shellcheck= -pyflakes= \
+    .github/workflows/fork-release.yml .github/workflows/release-desktop.yml
 }
 
 fetch_bases() {
@@ -114,6 +142,7 @@ fork_tests() {
     package="$(node -p 'require(process.argv[1]).name' "./$dir/package.json")"
     files="$(tr ' ' '\n' <<< "${tests[$dir]}" | sort -u | xargs)"
     step="fork tests in $package"
+    reenter
     case "$package" in
       @t3tools/web) node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium ;;
       t3) node apps/server/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium ;;
@@ -132,6 +161,8 @@ bundle() {
   T3CODE_TELEMETRY_CHANNEL=dev vp run build:desktop
 }
 
+run "workflow files" workflows
+[[ "${1:-}" != --workflows ]] || exit 0
 run "Node.js version" use_node
 run "install dependencies" pnpm install --frozen-lockfile
 run "fetch upstream's tag and the fork's main" fetch_bases

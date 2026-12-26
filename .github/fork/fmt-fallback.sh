@@ -12,7 +12,8 @@
 
 set -Eeuo pipefail
 
-OXFMT_VERSION=0.74.0
+# The newest version that runs without AVX. 0.80 and 0.81 crash.
+OXFMT_VERSION=0.79.0
 
 no_avx() {
   [[ "$(uname -sm)" == "Linux x86_64" && -r /proc/cpuinfo ]] && ! grep -qw avx /proc/cpuinfo
