@@ -62,12 +62,23 @@ fetch_bases() {
   main="$(git rev-parse FETCH_HEAD)"
 }
 
-# Tracked and new files that differ from the given commit. Read it with a plain
-# assignment: Bash ignores a failure inside `< <(...)`, and an empty list would
-# pass without checking anything.
+# Stores the checkout, with its uncommitted and new files, as a git tree. In a
+# sandbox's partial clone, git 2.43 crashes when it compares a commit with
+# uncommitted files. Uses a copy of the index, so nothing gets staged.
+snapshot() {
+  local index
+  index="$(mktemp)"
+  cp "$(git rev-parse --git-path index)" "$index"
+  GIT_INDEX_FILE="$index" git add --all
+  tree="$(GIT_INDEX_FILE="$index" git write-tree)"
+  rm "$index"
+}
+
+# The files that differ from the given commit. Read it with a plain assignment:
+# Bash ignores a failure inside `< <(...)`, and an empty list would pass without
+# checking anything.
 changed_from() {
-  git diff --name-only --no-renames --diff-filter=d "$1" || return
-  git ls-files --others --exclude-standard
+  git diff --name-only --no-renames --diff-filter=d "$1" "$tree"
 }
 
 # Only the files this change wrote by hand: those that match neither upstream
@@ -141,6 +152,7 @@ bundle() {
 run "Node.js version" use_node
 run "install dependencies" pnpm install --frozen-lockfile
 run "fetch upstream's tag and the fork's main" fetch_bases
+run "list changed files" snapshot
 run "format" format
 run "i18n catalogs" vp run i18n:check
 run "Electron runtime" vp run --filter @t3tools/desktop ensure:electron
