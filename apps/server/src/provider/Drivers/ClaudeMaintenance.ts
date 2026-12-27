@@ -1,5 +1,6 @@
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import {
+  lookUpLatestVersion,
   makeCachedProviderMaintenanceResolution,
   makeManualOnlyProviderMaintenanceCapabilities,
   makePackageManagedProviderMaintenanceResolver,
@@ -14,7 +15,6 @@ import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -128,9 +128,7 @@ const resolveClaudeMaintenance = Effect.fn("ClaudeMaintenance.resolve")(function
       Effect.flatMap((response) => response.text),
       Effect.map((text) => text.trim()),
       Effect.flatMap(Schema.decodeUnknownEffect(NativeVersion)),
-      Effect.timeoutOption("4 seconds"),
-      Effect.map(Option.getOrNull),
-      Effect.orElseSucceed(() => null),
+      lookUpLatestVersion,
     ),
   };
   if (apt === null) return { ...capabilities, ...latest };
