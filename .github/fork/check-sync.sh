@@ -62,17 +62,22 @@ fetch_bases() {
   main="$(git rev-parse FETCH_HEAD)"
 }
 
-# Tracked and new files that differ from the given commit.
+# Tracked and new files that differ from the given commit. Read it with a plain
+# assignment: Bash ignores a failure inside `< <(...)`, and an empty list would
+# pass without checking anything.
 changed_from() {
-  git diff --name-only --no-renames --diff-filter=d "$1"
+  git diff --name-only --no-renames --diff-filter=d "$1" || return
   git ls-files --others --exclude-standard
 }
 
 # Only the files this change wrote by hand: those that match neither upstream
 # nor the fork's main. CI has no format check, so main can hold older problems.
 format() {
+  local from_upstream from_main
   local -a files
-  mapfile -t files < <(comm -12 <(changed_from "$upstream" | sort) <(changed_from "$main" | sort))
+  from_upstream="$(changed_from "$upstream" | sort)"
+  from_main="$(changed_from "$main" | sort)"
+  mapfile -t files < <(comm -12 <(echo "$from_upstream") <(echo "$from_main") | grep .)
   if ((${#files[@]})); then
     vp fmt --check --no-error-on-unmatched-pattern "${files[@]}" && return
     echo "check-sync: to fix a file, run: anchor --remote --fetch <file> -- node_modules/.bin/vp fmt <file>" >&2
@@ -90,9 +95,10 @@ build_libraries() {
 
 # The test files the fork changes, and the tests beside source files it changes.
 fork_tests() {
-  local file dir rel base candidate package files
+  local file dir rel base candidate package files changed
   local -a candidates
   local -A tests=([apps/server]=" src/provider/AgentContextBudget.test.ts")
+  changed="$(changed_from "$upstream")"
   while read -r file; do
     [[ "$file" =~ ^((apps|packages)/[^/]+|scripts)/(.+)$ ]] || continue
     dir="${BASH_REMATCH[1]}"
@@ -108,7 +114,7 @@ fork_tests() {
         tests[$dir]+=" $candidate"
       fi
     done
-  done < <(changed_from "$upstream")
+  done <<< "$changed"
 
   for dir in "${!tests[@]}"; do
     package="$(node -p 'require(process.argv[1]).name' "./$dir/package.json")"
