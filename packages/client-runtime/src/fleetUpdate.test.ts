@@ -189,6 +189,13 @@ describe("fleetUpdate", () => {
           },
         },
       }),
+      makeMachine("refused-box", {
+        label: "Refused",
+        serverConfig: {
+          ...makeMachine("refused-box").serverConfig!,
+          refusedUpdates: [{ targetVersion: "0.9.5", reason: "Restart the server first." }],
+        },
+      }),
     ];
 
     const plan = planFleetUpdate(machines, {
@@ -225,6 +232,7 @@ describe("fleetUpdate", () => {
       ["Offline", "Timed out"],
       ["Read-only", "no permission"],
       ["Manual", "needs a manual update"],
+      ["Refused", "Restart the server first."],
     ]);
     expect(plan.runningThreads).toEqual({ total: 3, continuing: 2, stopped: 1 });
     expect(fleetRunningThreadsWarning(plan.runningThreads)).toBe(

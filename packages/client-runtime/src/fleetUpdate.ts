@@ -22,7 +22,7 @@ import { mSource, msg, part, plural, type M, type Msg } from "gt-i18n";
 import { managedNightlyDeniedMessage, managedUpdatesDenial } from "./contractLabels.ts";
 import { providerUpdateTargets } from "./providerUpdateAll.ts";
 import { runAtomCommand, type AtomCommand } from "./state/runtime.ts";
-import type { ServerUpdateState } from "./state/server.ts";
+import { refusedUpdateReason, type ServerUpdateState } from "./state/server.ts";
 
 export interface FleetUpdateMachine {
   readonly environmentId: EnvironmentId;
@@ -34,7 +34,7 @@ export interface FleetUpdateMachine {
   /** Null when the version is unknown or the host uses a separate release source. */
   readonly serverVersion: string | null;
   readonly serverConfig:
-    | (Pick<ServerConfig, "environment" | "providers" | "managedPolicy"> & {
+    | (Pick<ServerConfig, "environment" | "providers" | "managedPolicy" | "refusedUpdates"> & {
         readonly settings: Pick<ServerConfig["settings"], "continueThreadsAfterServerUpdate">;
       })
     | null;
@@ -324,6 +324,7 @@ export function planFleetUpdate(
         selfUpdate === "desktop-managed" ? undefined : latest,
         resolve,
       );
+      const refusal = refusedUpdateReason(config, latest);
       if (!machine.canMaintain) {
         skippedReason = resolve(msg("no permission"));
       } else if (machine.updateState.status === "running") {
@@ -334,6 +335,8 @@ export function planFleetUpdate(
         skippedReason = resolve(msg("needs a manual update"));
       } else if (selfUpdate === "desktop-managed" && !desktopAppUpdate) {
         skippedReason = resolve(UPDATE_ON_THAT_MACHINE);
+      } else if (refusal !== null) {
+        skippedReason = refusal;
       } else {
         const target: FleetServerUpdateTarget = {
           environmentId: machine.environmentId,
