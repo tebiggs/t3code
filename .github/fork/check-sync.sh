@@ -68,7 +68,8 @@ fetch_bases() {
 snapshot() {
   local index
   index="$(mktemp)"
-  cp "$(git rev-parse --git-path index)" "$index"
+  # Keeps the timestamp, which git compares with file times to find recent edits.
+  cp -p "$(git rev-parse --git-path index)" "$index"
   GIT_INDEX_FILE="$index" git add --all
   tree="$(GIT_INDEX_FILE="$index" git write-tree)"
   rm "$index"
