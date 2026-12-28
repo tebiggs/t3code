@@ -62,17 +62,34 @@ fetch_bases() {
   main="$(git rev-parse FETCH_HEAD)"
 }
 
-# Tracked and new files that differ from the given commit.
+# Stores the checkout, with its uncommitted and new files, as a git tree. In a
+# sandbox's partial clone, git 2.43 crashes when it compares a commit with
+# uncommitted files. Uses a copy of the index, so nothing gets staged.
+snapshot() {
+  local index
+  index="$(mktemp)"
+  # Keeps the timestamp, which git compares with file times to find recent edits.
+  cp -p "$(git rev-parse --git-path index)" "$index"
+  GIT_INDEX_FILE="$index" git add --all
+  tree="$(GIT_INDEX_FILE="$index" git write-tree)"
+  rm "$index"
+}
+
+# The files that differ from the given commit. Read it with a plain assignment:
+# Bash ignores a failure inside `< <(...)`, and an empty list would pass without
+# checking anything.
 changed_from() {
-  git diff --name-only --no-renames --diff-filter=d "$1"
-  git ls-files --others --exclude-standard
+  git diff --name-only --no-renames --diff-filter=d "$1" "$tree"
 }
 
 # Only the files this change wrote by hand: those that match neither upstream
 # nor the fork's main. CI has no format check, so main can hold older problems.
 format() {
+  local from_upstream from_main
   local -a files
-  mapfile -t files < <(comm -12 <(changed_from "$upstream" | sort) <(changed_from "$main" | sort))
+  from_upstream="$(changed_from "$upstream" | sort)"
+  from_main="$(changed_from "$main" | sort)"
+  mapfile -t files < <(comm -12 <(echo "$from_upstream") <(echo "$from_main") | grep .)
   if ((${#files[@]})); then
     vp fmt --check --no-error-on-unmatched-pattern "${files[@]}" && return
     echo "check-sync: to fix a file, run: anchor --remote --fetch <file> -- node_modules/.bin/vp fmt <file>" >&2
@@ -90,9 +107,10 @@ build_libraries() {
 
 # The test files the fork changes, and the tests beside source files it changes.
 fork_tests() {
-  local file dir rel base candidate package files
+  local file dir rel base candidate package files changed
   local -a candidates
   local -A tests=([apps/server]=" src/provider/AgentContextBudget.test.ts")
+  changed="$(changed_from "$upstream")"
   while read -r file; do
     [[ "$file" =~ ^((apps|packages)/[^/]+|scripts)/(.+)$ ]] || continue
     dir="${BASH_REMATCH[1]}"
@@ -108,7 +126,7 @@ fork_tests() {
         tests[$dir]+=" $candidate"
       fi
     done
-  done < <(changed_from "$upstream")
+  done <<< "$changed"
 
   for dir in "${!tests[@]}"; do
     package="$(node -p 'require(process.argv[1]).name' "./$dir/package.json")"
@@ -135,6 +153,7 @@ bundle() {
 run "Node.js version" use_node
 run "install dependencies" pnpm install --frozen-lockfile
 run "fetch upstream's tag and the fork's main" fetch_bases
+run "list changed files" snapshot
 run "format" format
 run "i18n catalogs" vp run i18n:check
 run "Electron runtime" vp run --filter @t3tools/desktop ensure:electron

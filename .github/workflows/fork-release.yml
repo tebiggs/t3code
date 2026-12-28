@@ -163,6 +163,8 @@ jobs:
           # The budget measures agent text spread across many files, and upstream's
           # check is disabled here, so it always runs.
           declare -A tests=([apps/server]=" src/provider/AgentContextBudget.test.ts")
+          # An assignment, because Bash ignores a failure inside `< <(...)`.
+          changed="$(git diff --name-only FETCH_HEAD HEAD)"
           while read -r file; do
             [[ "$file" =~ ^((apps|packages)/[^/]+|scripts)/(.+)$ ]] || continue
             dir="${BASH_REMATCH[1]}"
@@ -178,7 +180,7 @@ jobs:
                 tests[$dir]+=" $candidate"
               fi
             done
-          done < <(git diff --name-only FETCH_HEAD HEAD)
+          done <<< "$changed"
 
           for dir in "${!tests[@]}"; do
             package="$(jq -r .name "$dir/package.json")"
