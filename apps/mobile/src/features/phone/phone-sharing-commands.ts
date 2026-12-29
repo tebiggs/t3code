@@ -1,8 +1,5 @@
 import { EnvironmentRegistry } from "@t3tools/client-runtime/connection";
-import {
-  deregisterManagedRelayEnvironment,
-  managedRelaySessionAtom,
-} from "@t3tools/client-runtime/relay";
+import { ManagedRelay, managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
 import { request, runStream, subscribe } from "@t3tools/client-runtime/rpc";
 import {
   createEnvironmentCommand,
@@ -37,6 +34,7 @@ import { linkEnvironmentToCloudWithPreference } from "../cloud/linkEnvironment";
 import {
   failWith,
   MODE_CHANGE_UNFINISHED,
+  PHONE_STILL_LISTED,
   PhoneSharingError,
   readSharing,
   setServerSharingMode,
@@ -129,18 +127,24 @@ const setModeOnServer = createRuntimeCommand(connectionAtomRuntime, {
 
 const deregisterPhone = createRuntimeCommand(connectionAtomRuntime, {
   label: "phone-server:deregister",
-  execute: (
+  execute: Effect.fn("PhoneSharing.deregister")(function* (
     input: { readonly accountId: string; readonly environmentId: EnvironmentId },
-    registry,
-  ) =>
-    deregisterManagedRelayEnvironment(registry, input).pipe(
-      // Deregistering is the goal, and an account with no such listing has reached it.
+    registry: AtomRegistry.AtomRegistry,
+  ) {
+    const session = registry.get(managedRelaySessionAtom);
+    const clerkToken =
+      session?.accountId === input.accountId ? yield* session.readClerkToken() : null;
+    if (!clerkToken) return yield* new PhoneSharingError({ message: m(PHONE_STILL_LISTED) });
+    const relay = yield* ManagedRelay.ManagedRelayClient;
+    // No `linkedAt`: any link to this phone has to go. An account with no such listing has
+    // reached the goal too, whether the relay answers `ok: false` or 404.
+    yield* relay.unlinkEnvironment({ clerkToken, environmentId: input.environmentId }).pipe(
       Effect.catchIf(
         (error) => error._tag === "ManagedRelayRequestFailedError" && error.status === 404,
         () => Effect.void,
       ),
-      Effect.timeout(DEREGISTER_TIMEOUT),
-    ),
+    );
+  }, Effect.timeout(DEREGISTER_TIMEOUT)),
 });
 
 export const readPhoneSharing = createRuntimeCommand(connectionAtomRuntime, {
