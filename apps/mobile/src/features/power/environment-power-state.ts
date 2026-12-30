@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Equal from "effect/Equal";
@@ -46,6 +47,17 @@ export function useEnvironmentPowerSettings() {
 
 export function useEnvironmentPowerRuntime(environmentId: EnvironmentId): PowerRuntime {
   return useAtomValue(environmentPowerRuntimeAtom).get(environmentId) ?? INITIAL_POWER_RUNTIME;
+}
+
+/** Sleep/wake control pauses a sleeping machine's connection, which otherwise reads as "Available". */
+export function useEnvironmentAsleep(
+  environmentId: EnvironmentId,
+  enabled: boolean,
+  phase: EnvironmentConnectionPhase,
+): boolean {
+  return (
+    useEnvironmentPowerRuntime(environmentId).mode === "asleep" && enabled && phase === "available"
+  );
 }
 
 export function setEnvironmentPowerSettings(
