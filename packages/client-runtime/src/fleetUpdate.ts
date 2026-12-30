@@ -19,10 +19,10 @@ import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Schema from "effect/Schema";
 import { mSource, msg, part, plural, type M, type Msg } from "gt-i18n";
 
-import { managedNightlyDeniedMessage, managedUpdatesDenial } from "./contractLabels.ts";
 import { providerUpdateTargets } from "./providerUpdateAll.ts";
 import { runAtomCommand, type AtomCommand } from "./state/runtime.ts";
 import { refusedUpdateReason, type ServerUpdateState } from "./state/server.ts";
+import { managedMachineUpdateDenial, UPDATE_ON_THAT_MACHINE } from "./updateServers.ts";
 
 export interface FleetUpdateMachine {
   readonly environmentId: EnvironmentId;
@@ -110,8 +110,6 @@ export interface FleetUpdatePlan {
   readonly runningThreads: FleetRunningThreadsSummary;
 }
 
-const UPDATE_ON_THAT_MACHINE = msg("update T3 Code on that machine");
-
 /** The providers "Update all" would update on one machine, with what the fleet sheet shows. */
 function collectFleetProviderUpdateCandidates(
   providers: ReadonlyArray<ServerProvider>,
@@ -123,23 +121,6 @@ function collectFleetProviderUpdateCandidates(
     currentVersion: provider.version,
     latestVersion: provider.versionAdvisory.latestVersion,
   }));
-}
-
-function managedMachineUpdateDenial(
-  config: NonNullable<FleetUpdateMachine["serverConfig"]>,
-  targetVersion: string | undefined,
-  resolve: M,
-): string | undefined {
-  const policy = config.managedPolicy;
-  return (
-    managedUpdatesDenial(policy, resolve) ??
-    (policy !== undefined &&
-    policy.limits?.updates?.allowNightly === false &&
-    targetVersion !== undefined &&
-    cliReleaseChannelOf(targetVersion) !== "stable"
-      ? managedNightlyDeniedMessage(policy.organization, resolve)
-      : undefined)
-  );
 }
 
 /** Unique release channels needed to check every known machine version in the fleet. */

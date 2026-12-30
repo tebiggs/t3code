@@ -26,7 +26,7 @@ import { useRef, useState } from "react";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
 import { copyText } from "../../platform/native.ts";
-import type { DetailRoutes, SettingsRoutes } from "../../routes.ts";
+import type { SettingsRoutes } from "../../routes.ts";
 import {
   availableRelayEnvironmentsAtom,
   cloudAccountAtom,
@@ -42,7 +42,6 @@ import { Icon } from "../../ui/Icon.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { SwipeActions } from "../../ui/SwipeActions.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { useFleetUpdateAction } from "../updates/useFleetUpdateAction.ts";
 import { showAlert } from "../../ui/uikit.ts";
 import { SettingsPage } from "./controls.tsx";
 import { runEnvironmentAction, useEnvironmentAccess } from "./environmentActions.ts";
@@ -52,10 +51,8 @@ import { refreshServerUpdates, UpdateAllServersSection } from "./UpdateAllServer
 
 /** apps/mobile's Environments page: every machine once, pinned ones first. */
 export function EnvironmentsScreen() {
-  const fleetUpdate = useFleetUpdateAction();
   const m = useMessages();
-  const navigation =
-    useNavigation<StackNavigationProp<SettingsRoutes & Pick<DetailRoutes, "FleetUpdate">>>();
+  const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const presentations = [...useAtomValue(environmentPresentations.presentationsAtom).values()];
   const catalog = useAtomValue(environmentCatalog.catalogValueAtom);
   const permissions = useAtomValue(environmentCatalog.pullRequestRoutingPermissionsValueAtom);
@@ -95,14 +92,8 @@ export function EnvironmentsScreen() {
       <NavigationBar
         itemStyle="standard"
         actions={{
-          items: [
-            ...(presentations.length > 0 ? [fleetUpdate] : []),
-            { id: "add", title: m(msg("Add environment")), systemImage: "plus" },
-          ],
-          onSelect: (id) => {
-            if (id === "fleet-update") navigation.push("FleetUpdate", undefined);
-            else add();
-          },
+          items: [{ id: "add", title: m(msg("Add environment")), systemImage: "plus" }],
+          onSelect: add,
         }}
       />
       <SettingsPage

@@ -28,7 +28,6 @@ import {
   SHOWCASE_CONNECTED_CLOUD_ENVIRONMENTS,
 } from "../showcase/showcaseEnvironmentRows";
 import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
-import { useFleetUpdateButton } from "../updates/useFleetUpdateButton";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
 import { AvailableEnvironmentRow, EnvironmentListRow, useOpenSwipe } from "./EnvironmentListRows";
@@ -39,7 +38,6 @@ const SHOWCASE_ENABLED = process.env.EXPO_PUBLIC_SHOWCASE === "1";
 /** Every saved machine once, pinned ones first, then what the account has besides. */
 export function SettingsEnvironmentsRouteScreen() {
   const gt = useGT();
-  const fleetUpdate = useFleetUpdateButton();
   const m = useMessages();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -118,15 +116,6 @@ export function SettingsEnvironmentsRouteScreen() {
     <SettingsScreen
       title={gt`Environments`}
       actions={[
-        ...(connectedEnvironments.length > 0
-          ? [
-              {
-                icon: "arrow.up.circle" as const,
-                tintColor: headerIconColor,
-                ...fleetUpdate,
-              },
-            ]
-          : []),
         {
           accessibilityLabel: gt`Add environment`,
           icon: "plus",
