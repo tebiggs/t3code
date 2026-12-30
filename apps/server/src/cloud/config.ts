@@ -1,3 +1,5 @@
+import { AuthStandardClientScopes, AuthViewOnlyClientScopes } from "@t3tools/contracts/auth";
+import type { EnvironmentSharingMode } from "@t3tools/contracts/environmentHttp";
 import {
   RelayManagedEndpointOrigin,
   RelayManagedEndpointRuntimeConfig,
@@ -24,6 +26,22 @@ export const CLOUD_LINK_REVOKED = "cloud-link-revoked";
 export const CLOUD_SHARING_MODE = "cloud-sharing-mode";
 export const CLOUD_SHARING_MODE_CHANGE_PENDING = "cloud-sharing-mode-change-pending";
 export const CLOUD_HOST_REQUEST_SECRET = "cloud-host-request";
+
+// Anything but an explicit Full control is read-only, so a bad value can't widen access.
+export const decodeSharingMode = (bytes: Uint8Array): EnvironmentSharingMode =>
+  new TextDecoder().decode(bytes) === "full-control" ? "full-control" : "view-only";
+
+/** What a T3 Connect credential grants. Read it under the lock that keeps mode changes out. */
+export const readConnectScopes = (secrets: ServerSecretStore.ServerSecretStore["Service"]) =>
+  secrets
+    .get(CLOUD_SHARING_MODE)
+    .pipe(
+      Effect.map((mode) =>
+        Option.isSome(mode) && decodeSharingMode(mode.value) === "view-only"
+          ? AuthViewOnlyClientScopes
+          : AuthStandardClientScopes,
+      ),
+    );
 
 export const encodeEndpointRuntimeConfigJson = Schema.encodeEffect(
   Schema.fromJsonString(RelayManagedEndpointRuntimeConfig),

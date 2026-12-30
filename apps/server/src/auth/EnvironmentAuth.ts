@@ -549,6 +549,8 @@ export class EnvironmentAuth extends Context.Service<
           void,
           ServerAuthInvalidCredentialError | ServerAuthInternalError
         >;
+        /** Kept in a T3 Connect session, so it can renew during an outage. Others ignore it. */
+        readonly connectApproval?: SessionStore.ConnectApproval;
       },
     ) => Effect.Effect<
       AuthAccessTokenResult,
@@ -585,14 +587,16 @@ export class EnvironmentAuth extends Context.Service<
      * The one-time credential T3 Connect hands a device. With approval required, an untrusted
      * device key gets one that waits for approval, and keeps it across retries.
      */
-    readonly issueConnectCredential: (input: {
+    readonly issueConnectCredential: <E = never>(input: {
       readonly proofKeyThumbprint: string;
       readonly requireApproval: boolean;
       /** Standard client scopes when omitted. */
       readonly scopes?: ReadonlyArray<AuthEnvironmentScope>;
+      /** Runs where no device can be revoked until the credential exists, which a revoke then ends. */
+      readonly onlyIf?: Effect.Effect<unknown, E>;
     }) => Effect.Effect<
       { readonly credential: string; readonly expiresAt: DateTime.Utc },
-      ServerAuthInternalError | ManagedLimits.ManagedPolicyRefusedError
+      E | ServerAuthInternalError | ManagedLimits.ManagedPolicyRefusedError
     >;
     readonly approveConnectDevice: (
       pairingLinkId: string,
@@ -816,7 +820,7 @@ const sessionCredentialFailureReason = (
   }
 };
 
-const toSessionVerificationError = (cause: SessionStore.SessionCredentialError) => {
+export const toSessionVerificationError = (cause: SessionStore.SessionCredentialError) => {
   if (!SessionStore.isSessionCredentialInvalidError(cause)) {
     return new ServerAuthSessionCredentialValidationError({ cause });
   }
@@ -1268,6 +1272,7 @@ export const make = Effect.gen(function* () {
               }
               // Only plain pairing links renew. T3 Connect, CLI, desktop and peer sessions keep
               // their own lifetimes, so unlinking Connect or rotating a credential still cuts off.
+              // During an outage, ConnectRenewal issues a new T3 Connect session instead.
               const renewable =
                 input?.proofKeyThumbprint !== undefined &&
                 grant.method === "one-time-token" &&
@@ -1291,6 +1296,9 @@ export const make = Effect.gen(function* () {
                       }
                     : {}),
                   ...(renewable ? { renewalWindow: RENEWABLE_SESSION_WINDOW } : {}),
+                  ...(grant.subject === CLOUD_CONNECT_SUBJECT && input?.connectApproval
+                    ? { connectApproval: input.connectApproval }
+                    : {}),
                   replaceActiveForSubjectAndMethod: grant.method === "desktop-bootstrap",
                   client: {
                     ...requestMetadata,
@@ -1415,15 +1423,22 @@ export const make = Effect.gen(function* () {
 
   const issueConnectCredential: EnvironmentAuth["Service"]["issueConnectCredential"] = Effect.fn(
     "EnvironmentAuth.issueConnectCredential",
-  )(function* (input) {
-    return yield* issueConnectCredentialLocked(input).pipe(connectTrustLock.withPermits(1));
+  )(function* ({ onlyIf = Effect.void, ...input }) {
+    return yield* onlyIf.pipe(
+      Effect.andThen(issueConnectCredentialLocked(input)),
+      connectTrustLock.withPermits(1),
+    );
   });
   // Untraced: the issueConnectCredential span above already covers it.
   const issueConnectCredentialLocked = Effect.fnUntraced(function* ({
     proofKeyThumbprint,
     requireApproval,
     scopes = AuthStandardClientScopes,
-  }: Parameters<EnvironmentAuth["Service"]["issueConnectCredential"]>[0]) {
+  }: {
+    readonly proofKeyThumbprint: string;
+    readonly requireApproval: boolean;
+    readonly scopes?: ReadonlyArray<AuthEnvironmentScope>;
+  }) {
     const mustWait =
       requireApproval &&
       !(yield* bootstrapCredentials

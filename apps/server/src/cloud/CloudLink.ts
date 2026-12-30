@@ -1,5 +1,4 @@
 import type { AuthSessionId } from "@t3tools/contracts/baseSchemas";
-import { AuthStandardClientScopes, AuthViewOnlyClientScopes } from "@t3tools/contracts/auth";
 import type {
   EnvironmentCloudLinkStateResult,
   EnvironmentCloudPreferencesRequest,
@@ -92,10 +91,12 @@ import {
   CLOUD_MINT_PUBLIC_KEY,
   decodeConfirmedOrigin,
   decodeRuntimeConfig,
+  decodeSharingMode,
   encodeConfirmedOriginJson,
   encodeEndpointRuntimeConfigJson,
   HOLD_WEBHOOKS_WHILE_OFFLINE_SECRET,
   PUBLISH_AGENT_ACTIVITY_SECRET,
+  readConnectScopes,
   readRelayConnection,
   RELAY_ENVIRONMENT_CREDENTIAL_SECRET,
   RELAY_ISSUER_SECRET,
@@ -297,10 +298,6 @@ const internalError =
   (operation: CloudLinkInternalError["operation"]) =>
   (cause: unknown): Effect.Effect<never, CloudLinkInternalError> =>
     Effect.fail(new CloudLinkInternalError({ operation, cause }));
-
-// Anything but an explicit Full control is read-only, so a bad value can't widen access.
-const decodeSharingMode = (bytes: Uint8Array): EnvironmentSharingMode =>
-  bytesToString(bytes) === "full-control" ? "full-control" : "view-only";
 
 const isPermanentLinkError = Schema.is(
   Schema.Union([
@@ -1910,15 +1907,12 @@ const make = Effect.fn("CloudLink.make")(function* (options?: {
         Effect.catch(internalError("issue-credential")),
       );
       const issued = yield* sharingModeLock.withPermits(1)(
-        secrets.get(CLOUD_SHARING_MODE).pipe(
-          Effect.flatMap((mode) =>
+        readConnectScopes(secrets).pipe(
+          Effect.flatMap((scopes) =>
             environmentAuth.issueConnectCredential({
               proofKeyThumbprint: proof.clientProofKeyThumbprint,
               requireApproval: settings.requireConnectDeviceApproval,
-              scopes:
-                Option.isSome(mode) && decodeSharingMode(mode.value) === "view-only"
-                  ? AuthViewOnlyClientScopes
-                  : AuthStandardClientScopes,
+              scopes,
             }),
           ),
         ),

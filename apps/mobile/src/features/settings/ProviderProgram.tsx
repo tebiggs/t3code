@@ -5,6 +5,7 @@ import { providerVersionState } from "@t3tools/client-runtime/provider-update";
 import {
   type AtomCommandResult,
   isAtomCommandInterrupted,
+  settlePromise,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ServerProvider } from "@t3tools/contracts/server";
@@ -20,6 +21,7 @@ import { tryCopyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { updatePhoneClaude } from "../phone/phone-provider";
 import { ProblemRow, useReasonAlert } from "./components/ProblemRow";
 import { SettingsSection } from "./components/SettingsSection";
 import type { SettingsTarget } from "./settings-environment-filter";
@@ -85,16 +87,19 @@ export function ProviderVersionSection({
   if (row === null) return null;
   const { does, failure } = row;
   const update = (targetVersion: string | undefined) =>
-    void run(() =>
-      updateProvider({
-        environmentId: environment.environmentId,
+    void run(async () => {
+      const { environmentId } = environment;
+      const onPhone = await settlePromise(() => updatePhoneClaude(environmentId, provider));
+      if (onPhone._tag === "Failure" || onPhone.value) return onPhone;
+      return updateProvider({
+        environmentId,
         input: {
           provider: provider.driver,
           instanceId: provider.instanceId,
           ...(targetVersion === undefined ? {} : { targetVersion }),
         },
-      }),
-    );
+      });
+    });
   const press = () => {
     if (does.kind === "explain") {
       showReason(row.label, does.text);
