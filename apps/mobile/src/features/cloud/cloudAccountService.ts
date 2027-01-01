@@ -28,10 +28,12 @@ import { stopPhoneSharingAfterSignOut } from "../phone/phone-sharing-commands";
 import { removeCloudEnvironments } from "./cloud-drafts";
 import { clearConnectOnboardingRequest, requestConnectOnboarding } from "./connectOnboarding";
 import { resolveRelayClerkTokenOptions } from "./publicConfig";
+import { relaySessionRestore } from "./relaySessionRestore";
 
 type ClerkInstance = ReturnType<typeof getClerkInstance>;
 
 export function deactivateCloudRelayAccount(): void {
+  relaySessionRestore.forget();
   setAgentAwarenessRelayTokenProvider(null);
   setManagedRelaySession(appAtomRegistry, null);
 }
@@ -44,7 +46,7 @@ export function activateCloudRelayAccount(
   setAgentAwarenessRelayTokenProvider(tokenProvider, accountId);
   setManagedRelaySession(appAtomRegistry, {
     accountId,
-    readClerkToken: tokenProvider,
+    readClerkToken: relaySessionRestore.remember(accountId, tokenProvider),
     ...(readSignIn ? { readSignIn } : {}),
   });
 }
@@ -105,6 +107,7 @@ export const cloudAccountService = createCloudAccountService<ClerkInstance>({
     releaseAgentAwarenessRelayTokenProvider();
     setManagedRelaySession(appAtomRegistry, null);
   },
+  onAccountObserved: relaySessionRestore.observe,
   // A not-yet-presented onboarding request belongs to the account that left.
   onSignOutTransition: clearConnectOnboardingRequest,
   cleanUp: ({ source, accountId, wasActive }) => cleanUpCloudAccount(source, accountId, wasActive),

@@ -33,6 +33,12 @@ vi.mock("../../connection/catalog", () => ({
   },
 }));
 
+vi.mock("expo-secure-store", () => ({
+  getItem: vi.fn(() => null),
+  setItem: vi.fn(),
+  deleteItemAsync: vi.fn(async () => undefined),
+}));
+
 vi.mock("./cloud-drafts", () => ({ removeCloudEnvironments: {} }));
 vi.mock("../phone/phone-sharing-commands", () => ({
   stopPhoneSharingAfterSignOut: vi.fn(async () => undefined),
