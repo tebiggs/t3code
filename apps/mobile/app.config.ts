@@ -460,7 +460,8 @@ const config: ExpoConfig = {
                 // Android 12+ masks the central two thirds of the 288dp canvas; adaptive layers avoid clipped corners.
                 image: androidSplashIcon,
                 imageWidth: 288,
-                dark: { image: androidSplashIcon },
+                // No dark image: Android reuses this one. Setting the same file twice makes prebuild
+                // read its cached copy while writing it, which fails now and then.
               },
             }
           : {}),
