@@ -1,6 +1,11 @@
 import { managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
+import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import { launchIsSettled } from "../../lib/launchSettled";
+import { runtime } from "../../lib/runtime";
 import { appAtomRegistry } from "../../state/atom-registry";
 import {
   activateCloudRelayAccount,
@@ -10,8 +15,14 @@ import {
 import { setAgentAwarenessRelayTokenProvider } from "../agent-awareness/remoteRegistration";
 import { stopPhoneSharingAfterSignOut } from "../phone/phone-sharing-commands";
 import { requestConnectOnboarding } from "./connectOnboarding";
-import { restoreCloudComposerDrafts } from "../../state/use-composer-drafts";
+import {
+  getComposerCloudAccountId,
+  restoreCloudComposerDrafts,
+} from "../../state/use-composer-drafts";
 
+vi.mock("react-native", () => ({
+  AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) },
+}));
 vi.mock("@clerk/expo", () => ({
   ClerkProvider: vi.fn(),
   useAuth: vi.fn(),
@@ -39,7 +50,10 @@ vi.mock("expo-secure-store", () => ({
   deleteItemAsync: vi.fn(async () => undefined),
 }));
 
-vi.mock("./cloud-drafts", () => ({ removeCloudEnvironments: {} }));
+const removeCloudEnvironments = vi.hoisted(() => vi.fn());
+vi.mock("./cloud-drafts", () => ({
+  removeCloudEnvironments: { label: "remove", run: removeCloudEnvironments },
+}));
 vi.mock("../phone/phone-sharing-commands", () => ({
   stopPhoneSharingAfterSignOut: vi.fn(async () => undefined),
 }));
@@ -130,5 +144,26 @@ describe("cloudAccountService", () => {
 
     emit(null);
     await vi.waitFor(() => expect(vi.mocked(stopPhoneSharingAfterSignOut)).toHaveBeenCalledOnce());
+  });
+
+  it("removes another account's machines during the launch, before the list shows them", async () => {
+    vi.mocked(getComposerCloudAccountId).mockResolvedValueOnce("account-1");
+    removeCloudEnvironments.mockReturnValue(Effect.succeed(AsyncResult.success(undefined)));
+    vi.mocked(runtime.runPromiseExit).mockResolvedValue(Exit.void);
+    const { clerk, emit } = fakeClerk();
+    using _detach = { [Symbol.dispose]: cloudAccountService.attach(clerk) };
+
+    const activated = Promise.withResolvers<void>();
+    using _session = {
+      [Symbol.dispose]: appAtomRegistry.subscribe(managedRelaySessionAtom, (session) => {
+        if (session?.accountId === "account-2") activated.resolve();
+      }),
+    };
+
+    // Nothing in this test ends the launch.
+    emit("account-2");
+    await activated.promise;
+    expect(launchIsSettled()).toBe(false);
+    expect(removeCloudEnvironments.mock.calls[0]?.[1]).toBe("account-1");
   });
 });

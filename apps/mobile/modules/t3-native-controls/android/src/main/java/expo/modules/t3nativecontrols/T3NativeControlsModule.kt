@@ -14,6 +14,7 @@ import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
+import com.facebook.react.bridge.ReactContext
 import com.t3tools.links.driveLinkUrl
 import com.t3tools.links.openDriveLink
 import expo.modules.kotlin.Promise
@@ -32,6 +33,7 @@ import okhttp3.OkHttpClient
 
 class T3NativeControlsModule : Module() {
   private var filePreviewPromise: Promise? = null
+  private var idleFrameSignals: IdleFrameSignals? = null
 
   // Expo keeps its fetch client private. Found by type, because release builds rename the field.
   private fun fetchClient(): OkHttpClient? {
@@ -60,6 +62,16 @@ class T3NativeControlsModule : Module() {
       runCatching { fetchClient()?.connectionPool?.evictAll() }
       Unit
     }
+
+    // Synchronous, so it runs on the JS thread it watches.
+    Function("enableIdleFrames") {
+      val context = appContext.reactContext as? ReactContext
+      if (idleFrameSignals == null && context != null) {
+        idleFrameSignals = IdleFrameSignals.attach(context)
+      }
+    }
+
+    OnDestroy { idleFrameSignals?.detach() }
 
     AsyncFunction("consumeLaunchIntent", ::consumeLaunchIntent).runOnQueue(Queues.MAIN)
 

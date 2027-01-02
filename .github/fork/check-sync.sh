@@ -59,8 +59,9 @@ use_node() {
 # Checks the two workflow files GitHub runs in the fork, mainly that
 # fork-release.yml passes only inputs release-desktop.yml has. GitHub refuses to
 # start a workflow that breaks this, so the PR would get no checks. Upstream's
-# other workflows are disabled here, and release.yml uses syntax this actionlint
-# rejects. If release-desktop.yml adopts such syntax, raise the version below.
+# other workflows are disabled here. No actionlint release knows the background
+# and wait steps GitHub runs in release-desktop.yml, so `workflows` ignores those
+# two messages. Remove them when a newer version below supports the steps.
 ACTIONLINT_VERSION=1.7.12
 ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
 
@@ -75,6 +76,8 @@ workflows() {
   fi
   # Without shellcheck and pyflakes, the result does not depend on what is installed.
   "$dir/actionlint" -oneline -shellcheck= -pyflakes= \
+    -ignore '^unexpected key "background" for step ' \
+    -ignore '^step must run script with "run" section or run action with "uses" section$' \
     .github/workflows/fork-release.yml .github/workflows/release-desktop.yml
 }
 
