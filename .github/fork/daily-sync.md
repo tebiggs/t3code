@@ -64,7 +64,9 @@ git fetch --quiet origin main && git checkout --quiet --detach origin/main
 .github/fork/sync.sh
 ```
 
-Note the `previous=` and `latest=` lines it prints.
+A merge without conflicts runs `check-sync.sh` before the push, which takes about
+20 minutes, so run `sync.sh` in the background. Note the `previous=` and `latest=`
+lines it prints.
 
 - **Exit 0:** main is current. Go to step 2.
 - **Exit 4:** a sync-conflict PR is still open. If it can merge under "Merging this
@@ -86,6 +88,9 @@ Note the `previous=` and `latest=` lines it prints.
     upstream history stays intact." Then list each conflicted file and how you
     resolved it.
   - Merge it under "Merging this task's PRs".
+- **Exit 5:** the merge has no conflicts but `check-sync.sh` failed, and the merge is
+  left staged. If a sandbox failure caused it, run `check-sync.sh` again. Otherwise fix
+  what it reports. Then commit, push and open the PR as for exit 3, listing the fixes.
 - **Any other exit:** report the output. Then run `git merge --abort` if a merge
   is in progress, and `git checkout --quiet --detach origin/main`.
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Merges upstream's newest nightly tag into the fork's main and pushes it.
+# Merges upstream's newest nightly tag into the fork's main, runs check-sync.sh
+# on a merge without conflicts, and pushes it if the checks pass.
 # .github/fork/daily-sync.md drives it. Needs an `upstream` remote for
 # pingdotgg/t3code.
 #
@@ -7,6 +8,7 @@
 #   0  main already has the newest tag, or the clean merge was pushed
 #   3  the merge conflicts; it is left in progress for resolution
 #   4  a sync-conflict PR is still open, so nothing was merged
+#   5  the merge has no conflicts but check-sync.sh failed; it is left staged
 #   1  anything else
 #
 # Prints `previous=<tag>` and `latest=<tag>` so the caller can review the
@@ -52,6 +54,16 @@ for (const file of git("diff", "--name-only", "--diff-filter=U", "-z").split("\0
   console.log("sync: resolved", file);
 }
 JS
+}
+
+# Without AVX the full check needs a sandbox, so check the workflow files here first.
+check_merge() {
+  if .github/fork/fmt-fallback.sh --needed; then
+    .github/fork/check-sync.sh --workflows &&
+      anchor --remote --type large .github/fork/check-sync.sh
+  else
+    .github/fork/check-sync.sh
+  fi
 }
 
 main() {
@@ -109,6 +121,10 @@ main() {
 
   printf '%s\n' "$latest" > "$TAG_FILE"
   git add "$TAG_FILE"
+  if ! check_merge; then
+    echo "sync: $latest merged without conflicts, but check-sync.sh failed. Nothing was pushed." >&2
+    exit 5
+  fi
   git commit --quiet \
     -m "chore(fork): merge upstream $latest" \
     -m "Co-Authored-By: Claude <noreply@anthropic.com>"
